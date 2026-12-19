@@ -1,4 +1,4 @@
--- K R L L X - V18.13 - NÃO CONFIE EM SEUS AMIGOS (OTIMIZADO)
+-- K R L L X - V18.37 - NÃO CONFIE EM SEUS AMIGOS
 local P, R, U, T = game:GetService("Players"), game:GetService("RunService"), game:GetService("UserInputService"), game:GetService("TweenService")
 local Lighting = game:GetService("Lighting")
 local MarketplaceService = game:GetService("MarketplaceService")
@@ -30,40 +30,56 @@ sg.Name = "KRLLX_UI"; sg.IgnoreGuiInset = true; sg.ResetOnSpawn = false; sg.Disp
 
 local function C(c, p, f) local o = Instance.new(c); for k, v in pairs(p) do o[k] = v end; o.Parent = f; return o end
 
-local TC = Color3.fromRGB(100, 200, 255)
+local TC = Color3.fromRGB(58, 190, 255)
 local W = Color3.new(1, 1, 1)
 local DB = Color3.fromRGB(20, 20, 20)
+local PANEL_GRAY = Color3.fromRGB(30, 30, 34)
+local TAB_OFF = Color3.fromRGB(42, 42, 48)
+local BOX_BG = Color3.fromRGB(45, 45, 50)
 local AMARELO = Color3.fromRGB(255, 220, 50)
 local VERMELHO = Color3.fromRGB(255, 80, 80)
 local VERDE = Color3.fromRGB(80, 255, 120)
+local DOURADO = Color3.fromRGB(255, 180, 40)
+local BTN_BG = Color3.fromRGB(35, 35, 40)
+local CINZA = Color3.fromRGB(180, 180, 180)
 
 local op = false
 local savedMbPos = UDim2.new(0.5, -175, 0, 50)
-local exName = (pcall(function() return identifyexecutor() end) and identifyexecutor()) or "Mobile"
+
+local exName = "Mobile"
+pcall(function() local e = identifyexecutor(); if type(e) == "string" and e ~= "" then exName = e end end)
+
 local mapName = game.Name
 local gameId = game.PlaceId
 if gameId == 0 then gameId = game.GameId end
 local pcallSuccess, gameInfo = pcall(function() return MarketplaceService:GetProductInfo(gameId) end)
 if pcallSuccess and gameInfo and gameInfo.Name and gameInfo.Name ~= "" then mapName = gameInfo.Name end
+
 local AI = "rbxthumb://type=Avatar&id="..lp.UserId.."&w=420&h=420"
 local POKE_ID = "rbxassetid://81020759420821"
 
 local Lang = "pt"
 local L_UI = {
     pt = {
-        creditos = "CREDITOS", principal = "PRINCIPAL", esp = "ESP", teleporte = "TELEPORTE",
+        creditos = "CREDITOS", principal = "PRINCIPAL", esp = "ESP", teleporte = "TELEPORTE", autofarm = "AUTO FARM",
         vel = "Velocidade", pulo = "Pulo", fullbright = "Fullbright", antileg = "Anti Lag", noclip = "Noclip",
+        antiJump = "ANTI JUMPSCARE", antiJumpDesc = "Bloqueia sustos (GUI + rosto 3D + som)",
         espPlayers = "ESP Players", espStalker = "ESP Stalker", espObjetos = "ESP Objetos",
         rayx = "Ray-X", rayxDesc = "Transparencia das paredes",
+        autoFarmItens = "Auto Farm Itens", autoFarmItensDesc = "Pega itens, larga no elevador, para na meta",
+        slotsMax = "Slots Maximo", slotsDesc = "8 slots (itens grandes = 2 slots)",
         mapa = "MAPA", tempo = "TEMPO DE CRIACAO", desc = "Esse Script foi desenvolvido em 7 ou 8 meses de muito trabalho e dedicacao.", online = "Jogadores online",
         criador = "criador: YGOR", ajudante = "ajudante: Vinicius",
         fechar_titulo = "FECHAR O K R L L X?", sim = "SIM", nao = "NAO", loading = "Carregando..."
     },
     en = {
-        creditos = "CREDITS", principal = "MAIN", esp = "ESP", teleporte = "TELEPORT",
+        creditos = "CREDITS", principal = "MAIN", esp = "ESP", teleporte = "TELEPORT", autofarm = "AUTO FARM",
         vel = "Speed", pulo = "Jump", fullbright = "Fullbright", antileg = "Anti Lag", noclip = "Noclip",
+        antiJump = "ANTI JUMPSCARE", antiJumpDesc = "Blocks scares (GUI + 3D face + sound)",
         espPlayers = "ESP Players", espStalker = "ESP Stalker", espObjetos = "ESP Objects",
         rayx = "X-Ray", rayxDesc = "Wall transparency",
+        autoFarmItens = "Auto Farm Items", autoFarmItensDesc = "Grabs items, drops, stops at goal",
+        slotsMax = "Max Slots", slotsDesc = "8 slots (big items = 2 slots)",
         mapa = "MAP", tempo = "CREATION TIME", desc = "This Script was developed over 7 or 8 months of hard work and dedication.", online = "Players online",
         criador = "creator: YGOR", ajudante = "helper: Vinicius",
         fechar_titulo = "CLOSE K R L L X?", sim = "YES", nao = "NO", loading = "Loading..."
@@ -71,236 +87,448 @@ local L_UI = {
 }
 local function getT(key) return L_UI[Lang][key] or key end
 
-local frames=0; local lastTime=os.clock()
+local frames = 0; local lastTime = os.clock()
 
--- SPLASH
-local ig=C("Frame",{Size=UDim2.fromScale(1,1),BackgroundColor3=Color3.new(0,0,0),BackgroundTransparency=1,ZIndex=10000},sg)
+-- ═══ SPLASH ═══
+local ig = C("Frame", {Size=UDim2.fromScale(1,1), BackgroundColor3=Color3.new(0,0,0), BackgroundTransparency=1, ZIndex=10000}, sg)
 local function makeFullGlow(rot, thickness)
     local f = C("Frame", {Size=UDim2.fromScale(1,1), Position=UDim2.fromScale(0,0), BackgroundColor3=TC, BackgroundTransparency=1, ZIndex=10001, BorderSizePixel=0}, ig)
-    local g = Instance.new("UIGradient"); g.Rotation = rot; g.Transparency = NumberSequence.new({NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(thickness * 0.4, 0.8), NumberSequenceKeypoint.new(thickness, 1), NumberSequenceKeypoint.new(1, 1)}); g.Parent = f
+    local g = Instance.new("UIGradient")
+    g.Rotation = rot
+    g.Transparency = NumberSequence.new({NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(thickness * 0.4, 0.8), NumberSequenceKeypoint.new(thickness, 1), NumberSequenceKeypoint.new(1, 1)})
+    g.Parent = f
     return f
 end
 local gTop = makeFullGlow(90, 0.04); local gBot = makeFullGlow(270, 0.04)
-local lc=C("Frame",{Size=UDim2.fromOffset(300,120),Position=UDim2.new(0.5, 0, 1.5, 0),AnchorPoint=Vector2.new(0.5,0.5),BackgroundTransparency=1,ZIndex=10002},ig)
-C("TextLabel",{Size=UDim2.new(1,0,0,75),BackgroundTransparency=1,Text="KRLL X",TextColor3=TC,Font=Enum.Font.GothamBlack,TextSize=70,TextXAlignment=Enum.TextXAlignment.Center,ZIndex=10003},lc)
-C("TextLabel",{Size=UDim2.new(1,0,0,50),Position=UDim2.new(0,0,0,70),BackgroundTransparency=1,Text="V18.13",TextColor3=W,Font=Enum.Font.GothamBlack,TextSize=45,TextXAlignment=Enum.TextXAlignment.Center,ZIndex=10003},lc)
+local lc = C("Frame", {Size=UDim2.fromOffset(450,170), Position=UDim2.new(0.5, 0, 1.5, 0), AnchorPoint=Vector2.new(0.5,0.5), BackgroundTransparency=1, ZIndex=10002}, ig)
+local tvTitle = C("TextLabel", {Size=UDim2.new(1,0,0,105), BackgroundTransparency=1, Text="KRLL X", TextColor3=W, Font=Enum.Font.GothamBlack, TextSize=95, TextXAlignment=Enum.TextXAlignment.Center, ZIndex=10003}, lc)
+local tvStroke = C("UIStroke", {Color=Color3.fromRGB(160, 235, 255), Thickness=2, Transparency=1}, tvTitle)
+local splashShine = Instance.new("UIGradient")
+splashShine.Color = ColorSequence.new({ColorSequenceKeypoint.new(0, TC), ColorSequenceKeypoint.new(0.42, TC), ColorSequenceKeypoint.new(0.50, Color3.fromRGB(230, 250, 255)), ColorSequenceKeypoint.new(0.58, TC), ColorSequenceKeypoint.new(1, TC)})
+splashShine.Offset = Vector2.new(-1, 0); splashShine.Parent = tvTitle
+C("TextLabel", {Size=UDim2.new(1,0,0,60), Position=UDim2.new(0,0,0,95), BackgroundTransparency=1, Text="V18.37", TextColor3=W, Font=Enum.Font.GothamBlack, TextSize=55, TextXAlignment=Enum.TextXAlignment.Center, ZIndex=10003}, lc)
 
--- FPS
-local fpsBox=C("Frame",{Size=UDim2.fromOffset(115,50),Position=UDim2.new(1,-130,0,10),BackgroundColor3=DB,BackgroundTransparency=0.3,ZIndex=10000},sg)
-C("UICorner",{CornerRadius=UDim.new(0,10)},fpsBox); C("UIStroke",{Color=TC, Thickness=1, Transparency=0.5}, fpsBox)
-local fpsLabel = C("TextLabel",{Size=UDim2.new(1,-10,1,0),Position=UDim2.fromOffset(10,0),BackgroundTransparency=1,Text="FPS: --\nPLAYERS: --",TextColor3=TC,Font=Enum.Font.GothamBlack,TextSize=12,TextXAlignment=Enum.TextXAlignment.Left,ZIndex=10001},fpsBox)
+-- ═══ FPS ═══
+local fpsBox = C("Frame", {Size=UDim2.fromOffset(115,50), Position=UDim2.new(1,-130,0,10), BackgroundColor3=DB, BackgroundTransparency=0.3, ZIndex=10000}, sg)
+C("UICorner", {CornerRadius=UDim.new(0,10)}, fpsBox)
+local fpsLabel = C("TextLabel", {Size=UDim2.new(1,-10,1,0), Position=UDim2.fromOffset(10,0), BackgroundTransparency=1, Text="FPS: --\nPLAYERS: --", TextColor3=TC, Font=Enum.Font.GothamBlack, TextSize=12, TextXAlignment=Enum.TextXAlignment.Left, ZIndex=10001}, fpsBox)
 local fpsDrag, fpsStart, fpsOrig = false, nil, nil
-Conectar(fpsBox.InputBegan, function(i) if i.UserInputType==Enum.UserInputType.MouseButton1 or i.UserInputType==Enum.UserInputType.Touch then fpsDrag = true; fpsStart = i.Position; fpsOrig = fpsBox.Position end end)
-Conectar(U.InputChanged, function(i) if fpsDrag and (i.UserInputType==Enum.UserInputType.MouseMovement or i.UserInputType==Enum.UserInputType.Touch) then local delta = i.Position - fpsStart; local cam = workspace.CurrentCamera; if not cam then return end; local vps = cam.ViewportSize; local scaleX, scaleY = fpsOrig.X.Scale, fpsOrig.Y.Scale; local absX = (vps.X * scaleX) + fpsOrig.X.Offset + delta.X; local absY = (vps.Y * scaleY) + fpsOrig.Y.Offset + delta.Y; local sizeX, sizeY = fpsBox.AbsoluteSize.X, fpsBox.AbsoluteSize.Y; if vps.X > sizeX then absX = math.clamp(absX, 0, vps.X - sizeX) else absX = 0 end; if vps.Y > sizeY then absY = math.clamp(absY, 0, vps.Y - sizeY) else absY = 0 end; fpsBox.Position = UDim2.new(scaleX, absX - (vps.X * scaleX), scaleY, absY - (vps.Y * scaleY)) end end)
-Conectar(U.InputEnded, function(i) if i.UserInputType==Enum.UserInputType.MouseButton1 or i.UserInputType==Enum.UserInputType.Touch then fpsDrag = false end end)
+Conectar(fpsBox.InputBegan, function(i) if i.UserInputType==Enum.UserInputType.MouseButton1 or i.UserInputType==Enum.UserInputType.Touch then fpsDrag=true; fpsStart=i.Position; fpsOrig=fpsBox.Position end end)
+Conectar(U.InputChanged, function(i)
+    if fpsDrag and (i.UserInputType==Enum.UserInputType.MouseMovement or i.UserInputType==Enum.UserInputType.Touch) then
+        local delta=i.Position-fpsStart; local cam=workspace.CurrentCamera; if not cam then return end
+        local vps=cam.ViewportSize; local scaleX,scaleY=fpsOrig.X.Scale,fpsOrig.Y.Scale
+        local absX=(vps.X*scaleX)+fpsOrig.X.Offset+delta.X; local absY=(vps.Y*scaleY)+fpsOrig.Y.Offset+delta.Y
+        local sizeX,sizeY=fpsBox.AbsoluteSize.X,fpsBox.AbsoluteSize.Y
+        if vps.X>sizeX then absX=math.clamp(absX,0,vps.X-sizeX) else absX=0 end
+        if vps.Y>sizeY then absY=math.clamp(absY,0,vps.Y-sizeY) else absY=0 end
+        fpsBox.Position=UDim2.new(scaleX,absX-(vps.X*scaleX),scaleY,absY-(vps.Y*scaleY))
+    end
+end)
+Conectar(U.InputEnded, function(i) if i.UserInputType==Enum.UserInputType.MouseButton1 or i.UserInputType==Enum.UserInputType.Touch then fpsDrag=false end end)
 Conectar(R.RenderStepped, function()
     if not rodando then return end
     frames=frames+1
-    if os.clock()-lastTime>=1 then fpsLabel.Text = "FPS: "..frames.."\nPLAYERS: "..#P:GetPlayers(); frames=0; lastTime=os.clock() end
+    if os.clock()-lastTime>=1 then fpsLabel.Text="FPS: "..frames.."\nPLAYERS: "..#P:GetPlayers(); frames=0; lastTime=os.clock() end
 end)
 
--- MENU BAR
-local mb=C("Frame",{Size=UDim2.fromOffset(350,20),Position=savedMbPos,BackgroundColor3=DB,BackgroundTransparency=0.4,Visible=false,ZIndex=999,ClipsDescendants=true},sg)
-C("UICorner",{CornerRadius=UDim.new(0,10)},mb)
+-- ═══ MENU BAR ═══
+local mb = C("Frame", {Size=UDim2.fromOffset(350,16), Position=savedMbPos, BackgroundColor3=DB, BackgroundTransparency=0.4, Visible=false, ZIndex=999, ClipsDescendants=true}, sg)
+C("UICorner", {CornerRadius=UDim.new(0,8)}, mb)
 local shine = C("Frame", {Size=UDim2.new(0, 50, 1, 0), Position=UDim2.new(-1, 0, 0, 0), BackgroundColor3=Color3.fromRGB(200, 230, 255), BackgroundTransparency=0.5, ZIndex=998}, mb)
-local shGrad = Instance.new("UIGradient"); shGrad.Transparency = NumberSequence.new({NumberSequenceKeypoint.new(0, 1),NumberSequenceKeypoint.new(0.5, 0),NumberSequenceKeypoint.new(1, 1)}); shGrad.Parent = shine
-task.spawn(function() while rodando and mb.Parent do shine.Position = UDim2.new(-1, 0, 0, 0); local tw = T:Create(shine, TweenInfo.new(1.5, Enum.EasingStyle.Linear), {Position = UDim2.new(1.5, 0, 0, 0)}); tw:Play(); tw.Completed:Wait(); task.wait(2.5) end end)
-C("TextLabel",{Size=UDim2.fromOffset(50,20),Position=UDim2.fromOffset(15,0),BackgroundTransparency=1,Text="V18.13",TextColor3=W,Font=Enum.Font.GothamBlack,TextSize=11,TextXAlignment=Enum.TextXAlignment.Left,ZIndex=1000},mb)
-C("TextLabel",{Size=UDim2.fromScale(1,1),BackgroundTransparency=1,Text="K R L L X",TextColor3=TC,Font=Enum.Font.GothamBlack,TextSize=14,ZIndex=1000},mb)
-local mp=C("TextButton",{Size=UDim2.fromOffset(40,20),Position=UDim2.new(1,-45,0,0),BackgroundTransparency=1,Text="≡",TextColor3=TC,Font=Enum.Font.GothamBlack,TextSize=18,TextXAlignment=Enum.TextXAlignment.Center,TextYAlignment=Enum.TextYAlignment.Center,ZIndex=1001},mb)
-local dM,sM,oM=false,nil,nil
-Conectar(mb.InputBegan, function(i) if i.UserInputType==Enum.UserInputType.MouseButton1 or i.UserInputType==Enum.UserInputType.Touch then local mouse = i.Position; local mpPos = mp.AbsolutePosition; local mpSize = mp.AbsoluteSize; if mouse.X >= mpPos.X and mouse.X <= mpPos.X + mpSize.X and mouse.Y >= mpPos.Y and mouse.Y <= mpPos.Y + mpSize.Y then return end; dM=true;sM=i.Position;oM=mb.Position end end)
+local shGrad = Instance.new("UIGradient")
+shGrad.Transparency = NumberSequence.new({NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.5, 0), NumberSequenceKeypoint.new(1, 1)})
+shGrad.Parent = shine
+task.spawn(function() while rodando and mb.Parent do shine.Position=UDim2.new(-1,0,0,0); local tw=T:Create(shine,TweenInfo.new(1.5,Enum.EasingStyle.Linear),{Position=UDim2.new(1.5,0,0,0)}); tw:Play(); tw.Completed:Wait(); task.wait(2.5) end end)
+C("TextLabel", {Size=UDim2.fromOffset(50,16), Position=UDim2.fromOffset(15,0), BackgroundTransparency=1, Text="V18.37", TextColor3=W, Font=Enum.Font.GothamBlack, TextSize=10, TextXAlignment=Enum.TextXAlignment.Left, ZIndex=1000}, mb)
+C("TextLabel", {Size=UDim2.fromScale(1,1), BackgroundTransparency=1, Text="K R L L X", TextColor3=TC, Font=Enum.Font.GothamBlack, TextSize=12, ZIndex=1000}, mb)
+local mp = C("TextButton", {Size=UDim2.fromOffset(40,16), Position=UDim2.new(1,-45,0,0), BackgroundTransparency=1, Text="≡", TextColor3=TC, Font=Enum.Font.GothamBlack, TextSize=16, TextXAlignment=Enum.TextXAlignment.Center, TextYAlignment=Enum.TextYAlignment.Center, ZIndex=1001}, mb)
+local dM,sM,oM = false,nil,nil
+Conectar(mb.InputBegan, function(i) if i.UserInputType==Enum.UserInputType.MouseButton1 or i.UserInputType==Enum.UserInputType.Touch then local mouse=i.Position; local mpPos=mp.AbsolutePosition; local mpSize=mp.AbsoluteSize; if mouse.X>=mpPos.X and mouse.X<=mpPos.X+mpSize.X and mouse.Y>=mpPos.Y and mouse.Y<=mpPos.Y+mpSize.Y then return end; dM=true; sM=i.Position; oM=mb.Position end end)
 Conectar(U.InputChanged, function(i) if dM and (i.UserInputType==Enum.UserInputType.MouseMovement or i.UserInputType==Enum.UserInputType.Touch) then local delta=i.Position-sM; local cam=workspace.CurrentCamera; if not cam then return end; local vps=cam.ViewportSize; local scaleX,scaleY=oM.X.Scale,oM.Y.Scale; local absX=(vps.X*scaleX)+oM.X.Offset+delta.X; local absY=(vps.Y*scaleY)+oM.Y.Offset+delta.Y; local sizeX,sizeY=mb.AbsoluteSize.X,mb.AbsoluteSize.Y; if vps.X>sizeX then absX=math.clamp(absX,0,vps.X-sizeX) else absX=0 end; if vps.Y>sizeY then absY=math.clamp(absY,36,vps.Y-sizeY) else absY=36 end; mb.Position=UDim2.new(scaleX,absX-(vps.X*scaleX),scaleY,absY-(vps.Y*scaleY)); savedMbPos=mb.Position end end)
 Conectar(U.InputEnded, function(i) if i.UserInputType==Enum.UserInputType.MouseButton1 or i.UserInputType==Enum.UserInputType.Touch then dM=false end end)
--- K R L L X - V18.13 (PARTE 2/3)
--- PAINEL
-local mf=C("Frame",{Size=UDim2.fromOffset(500,300),Position=UDim2.new(.5,-250,.5,-150),BackgroundColor3=DB,BackgroundTransparency=0.35,Visible=false,ZIndex=10},sg)
-C("UICorner",{CornerRadius=UDim.new(0,20)},mf)
-local tb=C("Frame",{Size=UDim2.new(1,0,0,50),BackgroundTransparency=1,ZIndex=11},mf)
-pcall(function() C("ImageLabel",{Size=UDim2.fromOffset(35,35),Position=UDim2.fromOffset(8,7),BackgroundTransparency=1,Image=POKE_ID,ScaleType=Enum.ScaleType.Fit,ZIndex=12},tb) end)
-C("TextLabel",{Size=UDim2.fromOffset(150,20),Position=UDim2.fromOffset(50,15),BackgroundTransparency=1,Text="K R L L X",TextColor3=TC,Font=Enum.Font.GothamBlack,TextSize=18,TextXAlignment=Enum.TextXAlignment.Left,ZIndex=12},tb)
-C("TextLabel",{Size=UDim2.fromOffset(150,15),Position=UDim2.fromOffset(8,33),BackgroundTransparency=1,Text="MAPA: "..mapName,TextColor3=W,Font=Enum.Font.GothamBold,TextSize=10,TextXAlignment=Enum.TextXAlignment.Left,TextTruncate=Enum.TextTruncate.AtEnd,ZIndex=12},tb)
-local mBtn=C("TextButton",{Size=UDim2.fromOffset(35,35),Position=UDim2.new(1,-75,0,7.5),BackgroundTransparency=1,Text="-",TextColor3=W,Font=Enum.Font.GothamBold,TextSize=24,ZIndex=12},tb)
-local cBtn=C("TextButton",{Size=UDim2.fromOffset(35,35),Position=UDim2.new(1,-40,0,7.5),BackgroundTransparency=1,Text="X",TextColor3=TC,Font=Enum.Font.GothamBold,TextSize=22,ZIndex=12},tb)
-local sb=C("Frame",{Size=UDim2.new(0,130,1,-75),Position=UDim2.fromOffset(15,60),BackgroundColor3=DB,BackgroundTransparency=0.5,ZIndex=11},mf)
-C("UICorner",{CornerRadius=UDim.new(0,16)},sb)
-local ca=C("Frame",{Size=UDim2.new(1,-165,1,-75),Position=UDim2.fromOffset(150,60),BackgroundColor3=Color3.fromRGB(15,15,15),BackgroundTransparency=0.6,ZIndex=11},mf)
-C("UICorner",{CornerRadius=UDim.new(0,16)},ca)
+-- ═══ PAINEL ═══
+local mf = C("Frame", {Size=UDim2.fromOffset(520,310), Position=UDim2.new(.5,-260,.5,-155), BackgroundColor3=PANEL_GRAY, BackgroundTransparency=0.25, Visible=false, ClipsDescendants=true, ZIndex=10}, sg)
+C("UICorner", {CornerRadius=UDim.new(0,20)}, mf)
+local tb = C("Frame", {Size=UDim2.new(1,0,0,60), BackgroundTransparency=1, ZIndex=11}, mf)
+C("Frame", {Size=UDim2.fromOffset(180, 2), Position=UDim2.new(0.5, 10, 0, 6), AnchorPoint=Vector2.new(0.5,0), BackgroundColor3=W, BorderSizePixel=0, ZIndex=13}, tb)
 
--- ABAS
-local tabs = {}
-local tabNames = {"creditos", "principal", "esp", "teleporte"}
-local tabIcons = {creditos = "rbxassetid://108257502910949", principal = "rbxassetid://73672364355291", esp = "rbxassetid://109715023501388", teleporte = "rbxassetid://112583377525392"}
+local panelPoke = nil
+pcall(function() panelPoke = C("ImageLabel", {Size=UDim2.fromOffset(42,42), Position=UDim2.fromOffset(15,9), BackgroundTransparency=1, Image=POKE_ID, ScaleType=Enum.ScaleType.Fit, ZIndex=12}, tb) end)
+if panelPoke then
+    task.spawn(function()
+        local baseX=15; local baseY=9; local amplitude=3.2; local speed=2.0; local startT=os.clock()
+        while rodando and panelPoke and panelPoke.Parent do
+            panelPoke.Position = UDim2.fromOffset(baseX, baseY+math.sin((os.clock()-startT)*speed)*amplitude)
+            task.wait(0.05)
+        end
+    end)
+end
+
+local panelTitle = C("TextLabel", {Size=UDim2.fromOffset(200,25), Position=UDim2.fromOffset(68,16), BackgroundTransparency=1, Text="K R L L X", TextColor3=W, Font=Enum.Font.GothamBlack, TextSize=20, TextXAlignment=Enum.TextXAlignment.Left, ZIndex=12}, tb)
+local titleGrad = Instance.new("UIGradient")
+titleGrad.Color = ColorSequence.new({ColorSequenceKeypoint.new(0, TC), ColorSequenceKeypoint.new(0.45, Color3.fromRGB(180, 240, 255)), ColorSequenceKeypoint.new(0.55, W), ColorSequenceKeypoint.new(1, TC)})
+titleGrad.Offset = Vector2.new(-1, 0); titleGrad.Parent = panelTitle
+task.spawn(function() while rodando and panelTitle.Parent do titleGrad.Offset=Vector2.new(-1,0); local tw=T:Create(titleGrad,TweenInfo.new(2.0,Enum.EasingStyle.Linear),{Offset=Vector2.new(1,0)}); tw:Play(); tw.Completed:Wait(); task.wait(1.5) end end)
+
+local mBtn = C("TextButton", {Size=UDim2.fromOffset(40,40), Position=UDim2.new(1,-85,0,10), BackgroundTransparency=1, Text="-", TextColor3=W, Font=Enum.Font.GothamBlack, TextSize=30, ZIndex=12}, tb)
+local cBtn = C("TextButton", {Size=UDim2.fromOffset(40,40), Position=UDim2.new(1,-40,0,10), BackgroundTransparency=1, Text="X", TextColor3=W, Font=Enum.Font.GothamBlack, TextSize=26, ZIndex=12}, tb)
+
+local sb = C("Frame", {Size=UDim2.new(0,135,1,-80), Position=UDim2.fromOffset(15,68), BackgroundColor3=Color3.fromRGB(24,24,28), BackgroundTransparency=0.35, ZIndex=11}, mf)
+C("UICorner", {CornerRadius=UDim.new(0,16)}, sb)
+local divHolder = C("Frame", {Size=UDim2.new(0, 6, 1, -80), Position=UDim2.fromOffset(151, 68), BackgroundTransparency=1, ZIndex=12}, mf)
+C("Frame", {Size=UDim2.new(0, 4, 1, 0), Position=UDim2.new(0, 1, 0, 0), BackgroundColor3=Color3.new(0,0,0), BorderSizePixel=0, ZIndex=12}, divHolder)
+C("Frame", {Size=UDim2.new(0, 2, 1, 0), Position=UDim2.new(0, 2, 0, 0), BackgroundColor3=W, BorderSizePixel=0, ZIndex=13}, divHolder)
+local ca = C("Frame", {Size=UDim2.new(1,-173,1,-80), Position=UDim2.fromOffset(158,68), BackgroundColor3=Color3.fromRGB(15,15,18), BackgroundTransparency=0.45, ClipsDescendants=true, ZIndex=11}, mf)
+C("UICorner", {CornerRadius=UDim.new(0,16)}, ca)
+
+-- ═══ ABAS (5) ═══
+local tabs = {}; local tabIconObjs = {}
+local tabIcons = {creditos="rbxassetid://108257502910949", principal="rbxassetid://73672364355291", esp="rbxassetid://109715023501388", autofarm="rbxassetid://112583377525392", teleporte="rbxassetid://112583377525392"}
+local tabNames = {"creditos", "principal", "esp", "autofarm", "teleporte"}
+
+local tabIndicator = C("Frame", {Size=UDim2.new(0, 3, 0, 24), Position=UDim2.new(1, -6, 0, 14), BackgroundColor3=W, BorderSizePixel=0, ZIndex=15}, sb)
+C("UICorner", {CornerRadius=UDim.new(0, 3)}, tabIndicator)
+
 for i, key in ipairs(tabNames) do
     local isActive = (i == 1)
-    local btn = C("TextButton",{Size=UDim2.new(1,-20,0,30),Position=UDim2.fromOffset(10, 10 + (i-1)*34),BackgroundColor3=isActive and TC or Color3.fromRGB(50,50,50),Text="       "..getT(key),TextColor3=isActive and DB or W,Font=Enum.Font.GothamBlack,TextSize=12,ZIndex=13,TextXAlignment=Enum.TextXAlignment.Left},sb)
-    C("UICorner",{CornerRadius=UDim.new(0,8)},btn)
-    if tabIcons[key] then pcall(function() C("ImageLabel",{Size=UDim2.fromOffset(16,16),Position=UDim2.fromOffset(6,7),BackgroundTransparency=1,Image=tabIcons[key],ScaleType=Enum.ScaleType.Fit,ZIndex=14},btn) end) end
+    local btn = C("TextButton", {Size=UDim2.new(1,-20,0,32), Position=UDim2.fromOffset(10, 10 + (i-1)*38), BackgroundColor3=isActive and TC or TAB_OFF, Text="         "..getT(key), TextColor3=isActive and DB or W, Font=Enum.Font.GothamBlack, TextSize=12, ZIndex=13, TextXAlignment=Enum.TextXAlignment.Left}, sb)
+    C("UICorner", {CornerRadius=UDim.new(0,8)}, btn)
+    if tabIcons[key] then
+        pcall(function()
+            local sz = isActive and 28 or 19
+            tabIconObjs[i] = C("ImageLabel", {Size=UDim2.fromOffset(sz, sz), Position=UDim2.fromOffset(17, 16), AnchorPoint=Vector2.new(0.5, 0.5), BackgroundTransparency=1, Image=tabIcons[key], ImageColor3=W, ScaleType=Enum.ScaleType.Fit, ZIndex=14}, btn)
+        end)
+    end
     tabs[i] = btn
 end
+
 local pages = {}
-for i = 1, 4 do pages[i] = C("Frame", {Size = UDim2.new(1,0,1,0), BackgroundTransparency = 1, Visible = (i==1), ZIndex = 12}, ca) end
+for i = 1, 5 do pages[i] = C("Frame", {Size=UDim2.new(1,0,1,0), BackgroundTransparency=1, Visible=(i==1), ZIndex=12}, ca) end
+
 local function ChangeTab(index)
+    T:Create(tabIndicator, TweenInfo.new(0.28, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), {Position=UDim2.new(1, -6, 0, 14 + (index - 1) * 38)}):Play()
     for i, btn in ipairs(tabs) do
         local active = (i == index)
-        T:Create(btn, TweenInfo.new(0.2), {BackgroundColor3 = active and TC or Color3.fromRGB(50,50,50), TextColor3 = active and DB or W}):Play()
+        T:Create(btn, TweenInfo.new(0.2), {BackgroundColor3=active and TC or TAB_OFF, TextColor3=active and DB or W}):Play()
+        if tabIconObjs[i] then
+            local sz = active and 28 or 19
+            T:Create(tabIconObjs[i], TweenInfo.new(0.4, Enum.EasingStyle.Elastic, Enum.EasingDirection.Out), {Size=UDim2.fromOffset(sz, sz)}):Play()
+        end
         pages[i].Visible = active
     end
 end
 for i, btn in ipairs(tabs) do Conectar(btn.MouseButton1Click, function() ChangeTab(i) end) end
 
--- HELPERS UI
-local aS=nil
-Conectar(U.InputChanged, function(i) if aS and (i.UserInputType==Enum.UserInputType.MouseMovement or i.UserInputType==Enum.UserInputType.Touch) then local sx=math.clamp((i.Position.X-aS.b.AbsolutePosition.X)/aS.b.AbsoluteSize.X,0,1);aS.f.Size=UDim2.new(sx,0,1,0);local v=math.floor(aS.m+(aS.x-aS.m)*sx);aS.l.Text=aS.t..": "..v;aS.c(v) end end)
+-- ═══ HELPERS ═══
+local aS = nil
+Conectar(U.InputChanged, function(i) if aS and (i.UserInputType==Enum.UserInputType.MouseMovement or i.UserInputType==Enum.UserInputType.Touch) then local sx=math.clamp((i.Position.X-aS.b.AbsolutePosition.X)/aS.b.AbsoluteSize.X,0,1); aS.f.Size=UDim2.new(sx,0,1,0); local v=math.floor(aS.m+(aS.x-aS.m)*sx); aS.l.Text=aS.t..": "..v; aS.c(v) end end)
 Conectar(U.InputEnded, function(i) if i.UserInputType==Enum.UserInputType.MouseButton1 or i.UserInputType==Enum.UserInputType.Touch then aS=nil end end)
 
-local function Ctg(p,tKey,dKey,y,cb,defOn)
-    local f=C("Frame",{Size=UDim2.new(1,-10,0,45),Position=UDim2.fromOffset(5,y),BackgroundTransparency=1,ZIndex=12},p)
-    C("TextLabel",{Size=UDim2.new(1,-50,0,18),Position=UDim2.fromOffset(0,2),BackgroundTransparency=1,Text=getT(tKey),TextColor3=W,Font=Enum.Font.GothamBold,TextSize=12,TextXAlignment=Enum.TextXAlignment.Left,ZIndex=12},f)
-    C("TextLabel",{Size=UDim2.new(1,-50,0,14),Position=UDim2.fromOffset(0,20),BackgroundTransparency=1,Text=getT(dKey),TextColor3=Color3.fromRGB(150,150,150),Font=Enum.Font.GothamMedium,TextSize=9,TextXAlignment=Enum.TextXAlignment.Left,ZIndex=12},f)
-    local s=C("TextButton",{Size=UDim2.fromOffset(40,20),Position=UDim2.new(1,-45,.5,-10),BackgroundColor3=Color3.fromRGB(60,60,60),Text="",ZIndex=13},f); C("UICorner",{CornerRadius=UDim.new(1,0)},s)
-    local c=C("Frame",{Size=UDim2.fromOffset(16,16),Position=UDim2.new(0,2,.5,-8),BackgroundColor3=W,ZIndex=14},s); C("UICorner",{CornerRadius=UDim.new(1,0)},c)
-    local o=defOn or false; if o then s.BackgroundColor3=TC;c.Position=UDim2.new(1,-18,.5,-8) end
+local function Ctg(p, tKey, dKey, y, cb, defOn)
+    local f = C("Frame", {Size=UDim2.new(1,-10,0,45), Position=UDim2.fromOffset(5,y), BackgroundTransparency=1, ZIndex=12}, p)
+    C("TextLabel", {Size=UDim2.new(1,-50,0,18), Position=UDim2.fromOffset(0,2), BackgroundTransparency=1, Text=getT(tKey), TextColor3=W, Font=Enum.Font.GothamBold, TextSize=12, TextXAlignment=Enum.TextXAlignment.Left, ZIndex=12}, f)
+    C("TextLabel", {Size=UDim2.new(1,-50,0,14), Position=UDim2.fromOffset(0,20), BackgroundTransparency=1, Text=getT(dKey), TextColor3=Color3.fromRGB(150,150,150), Font=Enum.Font.GothamMedium, TextSize=9, TextXAlignment=Enum.TextXAlignment.Left, ZIndex=12}, f)
+    local s = C("TextButton", {Size=UDim2.fromOffset(40,20), Position=UDim2.new(1,-45,.5,-10), BackgroundColor3=Color3.fromRGB(60,60,60), Text="", ZIndex=13}, f); C("UICorner", {CornerRadius=UDim.new(1,0)}, s)
+    local c = C("Frame", {Size=UDim2.fromOffset(16,16), Position=UDim2.new(0,2,.5,-8), BackgroundColor3=W, ZIndex=14}, s); C("UICorner", {CornerRadius=UDim.new(1,0)}, c)
+    local o = defOn or false; if o then s.BackgroundColor3=TC; c.Position=UDim2.new(1,-18,.5,-8) end
     cb(o)
-    Conectar(s.MouseButton1Click, function()
-        o=not o
-        T:Create(s,TweenInfo.new(.2),{BackgroundColor3=o and TC or Color3.fromRGB(60,60,60)}):Play()
-        T:Create(c,TweenInfo.new(.2),{Position=o and UDim2.new(1,-18,.5,-8) or UDim2.new(0,2,.5,-8)}):Play()
-        cb(o)
-    end)
+    Conectar(s.MouseButton1Click, function() o=not o; T:Create(s,TweenInfo.new(.2),{BackgroundColor3=o and TC or Color3.fromRGB(60,60,60)}):Play(); T:Create(c,TweenInfo.new(.2),{Position=o and UDim2.new(1,-18,.5,-8) or UDim2.new(0,2,.5,-8)}):Play(); cb(o) end)
 end
 
-local function Csl(p,tKey,y,mn,mx,df,cb)
-    local f=C("Frame",{Size=UDim2.new(1,-10,0,50),Position=UDim2.fromOffset(5,y),BackgroundTransparency=1,ZIndex=12},p)
-    local l=C("TextLabel",{Size=UDim2.new(1,0,0,15),BackgroundTransparency=1,Text=getT(tKey)..": "..df,TextColor3=W,Font=Enum.Font.GothamBold,TextSize=12,TextXAlignment=Enum.TextXAlignment.Left,ZIndex=12},f)
-    local b=C("Frame",{Size=UDim2.new(1,0,0,12),Position=UDim2.fromOffset(0,25),BackgroundColor3=Color3.fromRGB(60,60,60),ZIndex=13},f); C("UICorner",{CornerRadius=UDim.new(1,0)},b)
-    local fl=C("Frame",{Size=UDim2.new((df-mn)/(mx-mn),0,1,0),BackgroundColor3=TC,ZIndex=14},b); C("UICorner",{CornerRadius=UDim.new(1,0)},fl)
-    Conectar(b.InputBegan, function(i) if i.UserInputType==Enum.UserInputType.MouseButton1 or i.UserInputType==Enum.UserInputType.Touch then aS={b=b,f=fl,l=l,m=mn,x=mx,t=getT(tKey),c=cb,key=tKey}; local sx=math.clamp((i.Position.X-b.AbsolutePosition.X)/b.AbsoluteSize.X,0,1);fl.Size=UDim2.new(sx,0,1,0);local v=math.floor(mn+(mx-mn)*sx);l.Text=getT(tKey)..": "..v;cb(v) end end)
+local function Csl(p, tKey, y, mn, mx, df, cb)
+    local f = C("Frame", {Size=UDim2.new(1,-10,0,50), Position=UDim2.fromOffset(5,y), BackgroundTransparency=1, ZIndex=12}, p)
+    local l = C("TextLabel", {Size=UDim2.new(1,0,0,15), BackgroundTransparency=1, Text=getT(tKey)..": "..df, TextColor3=W, Font=Enum.Font.GothamBold, TextSize=12, TextXAlignment=Enum.TextXAlignment.Left, ZIndex=12}, f)
+    local b = C("Frame", {Size=UDim2.new(1,0,0,12), Position=UDim2.fromOffset(0,25), BackgroundColor3=Color3.fromRGB(60,60,60), ZIndex=13}, f); C("UICorner", {CornerRadius=UDim.new(1,0)}, b)
+    local fl = C("Frame", {Size=UDim2.new((df-mn)/(mx-mn),0,1,0), BackgroundColor3=TC, ZIndex=14}, b); C("UICorner", {CornerRadius=UDim.new(1,0)}, fl)
+    Conectar(b.InputBegan, function(i) if i.UserInputType==Enum.UserInputType.MouseButton1 or i.UserInputType==Enum.UserInputType.Touch then aS={b=b,f=fl,l=l,m=mn,x=mx,t=getT(tKey),c=cb,key=tKey}; local sx=math.clamp((i.Position.X-b.AbsolutePosition.X)/b.AbsoluteSize.X,0,1); fl.Size=UDim2.new(sx,0,1,0); local v=math.floor(mn+(mx-mn)*sx); l.Text=getT(tKey)..": "..v; cb(v) end end)
 end
 
 -- ═══ ABA 1: CRÉDITOS ═══
-local p0 = C("ScrollingFrame",{Size=UDim2.new(1,0,1,0),BackgroundTransparency=1,ZIndex=12,ScrollBarThickness=4,ScrollBarImageColor3=TC,CanvasSize=UDim2.new(0, 0, 0, 430)},pages[1])
-local avBox=C("Frame",{Size=UDim2.fromOffset(80,80),Position=UDim2.fromOffset(15,15),BackgroundColor3=W,ZIndex=13},p0); C("UICorner",{CornerRadius=UDim.new(0,10)},avBox); C("ImageLabel",{Size=UDim2.new(1,-4,1,-4),Position=UDim2.fromOffset(2,2),BackgroundTransparency=1,Image=AI,ZIndex=14},avBox)
-local crdBox=C("Frame",{Size=UDim2.new(1,-115,0,80),Position=UDim2.fromOffset(105,15),BackgroundColor3=Color3.fromRGB(50,50,50),BackgroundTransparency=0.2,ZIndex=13},p0); C("UICorner",{CornerRadius=UDim.new(0,10)},crdBox)
-C("TextLabel",{Size=UDim2.new(1,0,0,20),Position=UDim2.fromOffset(0,8),BackgroundTransparency=1,Text=getT("creditos"),TextColor3=TC,Font=Enum.Font.GothamBlack,TextSize=14,ZIndex=14},crdBox)
-C("TextLabel",{Size=UDim2.new(1,0,0,20),Position=UDim2.fromOffset(0,32),BackgroundTransparency=1,Text=getT("criador"),TextColor3=W,Font=Enum.Font.GothamBold,TextSize=12,ZIndex=14},crdBox)
-C("TextLabel",{Size=UDim2.new(1,0,0,20),Position=UDim2.fromOffset(0,52),BackgroundTransparency=1,Text=getT("ajudante"),TextColor3=W,Font=Enum.Font.GothamBold,TextSize=12,ZIndex=14},crdBox)
-local mapContainer = C("Frame",{Size=UDim2.new(1,-30,0,195),Position=UDim2.fromOffset(15,105),BackgroundColor3=Color3.fromRGB(50,50,50),BackgroundTransparency=0.2,ZIndex=13},p0); C("UICorner",{CornerRadius=UDim.new(0,10)},mapContainer)
-local mapPhotoBox = C("Frame",{Size=UDim2.new(1,-20,0,130),Position=UDim2.fromOffset(10,10),BackgroundTransparency=1,ClipsDescendants=true,ZIndex=14},mapContainer); C("UICorner",{CornerRadius=UDim.new(0,8)},mapPhotoBox)
-local loadingTxt = C("TextLabel",{Size=UDim2.new(1,0,1,0),BackgroundTransparency=1,Text=getT("loading"),TextColor3=Color3.fromRGB(150,150,150),Font=Enum.Font.GothamBold,TextSize=12,ZIndex=14},mapPhotoBox)
-local mapImg = C("ImageLabel",{Size=UDim2.new(1,0,1,0),BackgroundTransparency=1,ScaleType=Enum.ScaleType.Crop,ZIndex=15},mapPhotoBox)
+local p0 = C("ScrollingFrame", {Size=UDim2.new(1,0,1,0), BackgroundTransparency=1, ZIndex=12, ScrollBarThickness=4, ScrollBarImageColor3=TC, CanvasSize=UDim2.new(0, 0, 0, 430)}, pages[1])
+local avBox = C("Frame", {Size=UDim2.fromOffset(85,85), Position=UDim2.fromOffset(15,15), BackgroundColor3=W, ZIndex=13}, p0); C("UICorner", {CornerRadius=UDim.new(0,10)}, avBox)
+C("ImageLabel", {Size=UDim2.new(1,-4,1,-4), Position=UDim2.fromOffset(2,2), BackgroundTransparency=1, Image=AI, ZIndex=14}, avBox)
+local crdBox = C("Frame", {Size=UDim2.new(1,-120,0,85), Position=UDim2.fromOffset(110,15), BackgroundColor3=BOX_BG, BackgroundTransparency=0.2, ZIndex=13}, p0); C("UICorner", {CornerRadius=UDim.new(0,10)}, crdBox)
+C("TextLabel", {Size=UDim2.new(1,0,0,20), Position=UDim2.fromOffset(0,12), BackgroundTransparency=1, Text=getT("creditos"), TextColor3=TC, Font=Enum.Font.GothamBlack, TextSize=14, ZIndex=14}, crdBox)
+C("TextLabel", {Size=UDim2.new(1,0,0,20), Position=UDim2.fromOffset(0,36), BackgroundTransparency=1, Text=getT("criador"), TextColor3=W, Font=Enum.Font.GothamBold, TextSize=12, ZIndex=14}, crdBox)
+C("TextLabel", {Size=UDim2.new(1,0,0,20), Position=UDim2.fromOffset(0,56), BackgroundTransparency=1, Text=getT("ajudante"), TextColor3=W, Font=Enum.Font.GothamBold, TextSize=12, ZIndex=14}, crdBox)
+C("Frame", {Size=UDim2.new(1,-30,0,2), Position=UDim2.new(0.5,0,1,-10), AnchorPoint=Vector2.new(0.5,0), BackgroundColor3=W, BorderSizePixel=0, ZIndex=15}, crdBox)
+local mapContainer = C("Frame", {Size=UDim2.new(1,-30,0,185), Position=UDim2.fromOffset(15,110), BackgroundColor3=BOX_BG, BackgroundTransparency=0.2, ZIndex=13}, p0); C("UICorner", {CornerRadius=UDim.new(0,10)}, mapContainer)
+local mapPhotoBox = C("Frame", {Size=UDim2.new(1,-20,0,145), Position=UDim2.fromOffset(10,10), BackgroundTransparency=1, ClipsDescendants=true, ZIndex=14}, mapContainer); C("UICorner", {CornerRadius=UDim.new(0,8)}, mapPhotoBox)
+local loadingTxt = C("TextLabel", {Size=UDim2.new(1,0,1,0), BackgroundTransparency=1, Text=getT("loading"), TextColor3=Color3.fromRGB(150,150,150), Font=Enum.Font.GothamBold, TextSize=12, ZIndex=14}, mapPhotoBox)
+local mapImg = C("ImageLabel", {Size=UDim2.new(1,0,1,0), BackgroundTransparency=1, ScaleType=Enum.ScaleType.Crop, ZIndex=15}, mapPhotoBox)
 task.spawn(function()
-    if pcallSuccess and gameInfo and gameInfo.IconImageAssetId and gameInfo.IconImageAssetId ~= 0 then mapImg.Image = "rbxthumb://type=Asset&id="..gameInfo.IconImageAssetId.."&w=420&h=420" else mapImg.Image = "rbxthumb://type=GameIcon&id="..gameId.."&w=150&h=150" end
+    if pcallSuccess and gameInfo and gameInfo.IconImageAssetId and gameInfo.IconImageAssetId ~= 0 then mapImg.Image="rbxthumb://type=Asset&id="..gameInfo.IconImageAssetId.."&w=420&h=420" else mapImg.Image="rbxthumb://type=GameIcon&id="..gameId.."&w=150&h=150" end
     task.wait(1); if loadingTxt and loadingTxt.Parent then loadingTxt:Destroy() end
 end)
 task.delay(4, function() if loadingTxt and loadingTxt.Parent then loadingTxt:Destroy() end end)
-C("TextLabel",{Size=UDim2.new(1,-20,0,25),Position=UDim2.fromOffset(10,145),BackgroundTransparency=1,Text=mapName,TextColor3=W,Font=Enum.Font.GothamBold,TextSize=14,TextXAlignment=Enum.TextXAlignment.Left,ZIndex=14},mapContainer)
-C("TextLabel",{Size=UDim2.new(1,-20,0,20),Position=UDim2.fromOffset(10,165),BackgroundTransparency=1,Text=#P:GetPlayers().." "..getT("online"),TextColor3=TC,Font=Enum.Font.GothamMedium,TextSize=12,TextXAlignment=Enum.TextXAlignment.Left,ZIndex=14},mapContainer)
-local infoB=C("Frame",{Size=UDim2.fromOffset(80,100),Position=UDim2.fromOffset(15,310),BackgroundColor3=Color3.fromRGB(50,50,50),BackgroundTransparency=0.2,ZIndex=13},p0); C("UICorner",{CornerRadius=UDim.new(0,10)},infoB)
-C("TextLabel",{Size=UDim2.new(1,-8,0,20),Position=UDim2.fromOffset(4,8),BackgroundTransparency=1,Text=lp.Name,TextColor3=W,Font=Enum.Font.GothamBold,TextSize=10,TextWrapped=true,ZIndex=14},infoB)
-C("TextLabel",{Size=UDim2.new(1,-8,0,20),Position=UDim2.fromOffset(4,40),BackgroundTransparency=1,Text=mapName,TextColor3=W,Font=Enum.Font.GothamBold,TextSize=10,TextWrapped=true,ZIndex=14},infoB)
-C("TextLabel",{Size=UDim2.new(1,-8,0,20),Position=UDim2.fromOffset(4,70),BackgroundTransparency=1,Text=exName,TextColor3=W,Font=Enum.Font.GothamBold,TextSize=10,TextWrapped=true,ZIndex=14},infoB)
-local tmpBox=C("Frame",{Size=UDim2.new(1,-115,0,100),Position=UDim2.fromOffset(105,310),BackgroundColor3=Color3.fromRGB(50,50,50),BackgroundTransparency=0.2,ZIndex=13},p0); C("UICorner",{CornerRadius=UDim.new(0,10)},tmpBox)
-C("TextLabel",{Size=UDim2.new(1,0,0,20),Position=UDim2.fromOffset(0,15),BackgroundTransparency=1,Text=getT("tempo"),TextColor3=TC,Font=Enum.Font.GothamBlack,TextSize=12,ZIndex=14},tmpBox)
-C("TextLabel",{Size=UDim2.new(1,-10,0,40),Position=UDim2.fromOffset(5,40),BackgroundTransparency=1,Text=getT("desc"),TextColor3=W,Font=Enum.Font.GothamBold,TextSize=10,TextWrapped=true,ZIndex=14},tmpBox)
-
+C("TextLabel", {Size=UDim2.new(1,-20,0,22), Position=UDim2.fromOffset(10,155), BackgroundTransparency=1, Text=mapName, TextColor3=W, Font=Enum.Font.GothamBold, TextSize=13, TextXAlignment=Enum.TextXAlignment.Left, TextTruncate=Enum.TextTruncate.AtEnd, ZIndex=14}, mapContainer)
+C("TextLabel", {Size=UDim2.new(1,-20,0,18), Position=UDim2.fromOffset(10,175), BackgroundTransparency=1, Text=#P:GetPlayers().." "..getT("online"), TextColor3=TC, Font=Enum.Font.GothamMedium, TextSize=11, TextXAlignment=Enum.TextXAlignment.Left, ZIndex=14}, mapContainer)
+local tmpBox = C("Frame", {Size=UDim2.new(1,-30,0,70), Position=UDim2.fromOffset(15,305), BackgroundColor3=BOX_BG, BackgroundTransparency=0.2, ZIndex=13}, p0); C("UICorner", {CornerRadius=UDim.new(0,10)}, tmpBox)
+C("TextLabel", {Size=UDim2.new(1,0,0,18), Position=UDim2.fromOffset(0,6), BackgroundTransparency=1, Text=getT("tempo"), TextColor3=TC, Font=Enum.Font.GothamBlack, TextSize=11, ZIndex=14}, tmpBox)
+C("TextLabel", {Size=UDim2.new(1,-16,0,38), Position=UDim2.fromOffset(8,24), BackgroundTransparency=1, Text=getT("desc"), TextColor3=W, Font=Enum.Font.GothamBold, TextSize=9, TextWrapped=true, TextXAlignment=Enum.TextXAlignment.Left, ZIndex=14}, tmpBox)
 -- ═══ ABA 2: PRINCIPAL ═══
 local p1 = pages[2]
-local sc1=C("ScrollingFrame",{Size=UDim2.new(1,-10,1,-10),Position=UDim2.fromOffset(5,5),BackgroundTransparency=1,ScrollBarThickness=4,ScrollBarImageColor3=TC,CanvasSize=UDim2.fromOffset(0,300)},p1)
-local velocidadeAtual = 13.2
-local puloAtual = 50
-Csl(sc1, "vel", 10, 16, 150, 13.2, function(v) velocidadeAtual = v end)
+local sc1 = C("ScrollingFrame", {Size=UDim2.new(1,-10,1,-10), Position=UDim2.fromOffset(5,5), BackgroundTransparency=1, ScrollBarThickness=4, ScrollBarImageColor3=TC, CanvasSize=UDim2.fromOffset(0,380)}, p1)
+
+local velocidadeAtual = 13.2; local puloAtual = 50
+Csl(sc1, "vel", 10, 13, 150, 13, function(v) velocidadeAtual = v end)
 Csl(sc1, "pulo", 65, 50, 150, 50, function(v) puloAtual = v end)
+
+local autoFarmAtivo = false
+local slotsMaximo = 8
+local noclipAtivo = false
+
 Conectar(R.Heartbeat, function()
     if not rodando then return end
     local char = lp.Character
     if char then
         local hum = char:FindFirstChildOfClass("Humanoid")
-        if hum then hum.UseJumpPower = true; hum.JumpPower = puloAtual; hum.WalkSpeed = velocidadeAtual end
+        if hum then
+            hum.UseJumpPower = true
+            hum.JumpPower = puloAtual
+            hum.WalkSpeed = autoFarmAtivo and math.max(velocidadeAtual, 25) or velocidadeAtual
+        end
     end
 end)
+
 Conectar(R.RenderStepped, function(dt)
-    if not rodando then return end
-    if velocidadeAtual <= 14 then return end
+    if not rodando or velocidadeAtual <= 14 then return end
     local char = lp.Character
     if char then
         local root = char:FindFirstChild("HumanoidRootPart")
         local hum = char:FindFirstChildOfClass("Humanoid")
         if root and hum and hum.WalkSpeed < velocidadeAtual - 1 then
             local moveDir = hum.MoveDirection
-            if moveDir.Magnitude > 0 then
-                root.CFrame = CFrame.new(root.Position + moveDir * velocidadeAtual * dt) * root.CFrame.Rotation
-            end
+            if moveDir.Magnitude > 0 then root.CFrame = CFrame.new(root.Position + moveDir * velocidadeAtual * dt) * root.CFrame.Rotation end
         end
     end
+    if noclipAtivo and lp.Character then for _, part in ipairs(lp.Character:GetChildren()) do if part:IsA("BasePart") then part.CanCollide=false end end end
 end)
+
 local fbOriginal = {Brightness = Lighting.Brightness, ClockTime = Lighting.ClockTime, Ambient = Lighting.Ambient, OutdoorAmbient = Lighting.OutdoorAmbient, GlobalShadows = Lighting.GlobalShadows, FogEnd = Lighting.FogEnd}
 Ctg(sc1, "fullbright", "Ilumina tudo", 120, function(v)
-    if v then Lighting.Brightness = 2; Lighting.ClockTime = 14; Lighting.Ambient = Color3.new(1,1,1); Lighting.OutdoorAmbient = Color3.new(1,1,1); Lighting.GlobalShadows = false; Lighting.FogEnd = 100000
-    else Lighting.Brightness = fbOriginal.Brightness; Lighting.ClockTime = fbOriginal.ClockTime; Lighting.Ambient = fbOriginal.Ambient; Lighting.OutdoorAmbient = fbOriginal.OutdoorAmbient; Lighting.GlobalShadows = fbOriginal.GlobalShadows; Lighting.FogEnd = fbOriginal.FogEnd end
+    if v then Lighting.Brightness=2; Lighting.ClockTime=14; Lighting.Ambient=Color3.new(1,1,1); Lighting.OutdoorAmbient=Color3.new(1,1,1); Lighting.GlobalShadows=false; Lighting.FogEnd=100000
+    else Lighting.Brightness=fbOriginal.Brightness; Lighting.ClockTime=fbOriginal.ClockTime; Lighting.Ambient=fbOriginal.Ambient; Lighting.OutdoorAmbient=fbOriginal.OutdoorAmbient; Lighting.GlobalShadows=fbOriginal.GlobalShadows; Lighting.FogEnd=fbOriginal.FogEnd end
 end, false)
+
 local particulasDesativadas = {}
 Ctg(sc1, "antileg", "Remove efeitos para performance", 170, function(v)
     if v then
         local function desativar(parent)
             for _, child in ipairs(parent:GetChildren()) do
                 if child:IsA("ParticleEmitter") or child:IsA("Sparkles") or child:IsA("Beam") or child:IsA("Trail") or child:IsA("Fire") or child:IsA("Smoke") then
-                    if not particulasDesativadas[child] then particulasDesativadas[child] = child.Enabled; child.Enabled = false end
+                    if not particulasDesativadas[child] then particulasDesativadas[child]=child.Enabled; child.Enabled=false end
                 end
                 pcall(function() desativar(child) end)
             end
         end
         desativar(workspace)
     else
-        for part, estado in pairs(particulasDesativadas) do if part and part.Parent then part.Enabled = estado end end
+        for part, estado in pairs(particulasDesativadas) do if part and part.Parent then part.Enabled=estado end end
         particulasDesativadas = {}
     end
 end, false)
-local noclipAtivo = false
-local colisaoSalva = {}
+
 Ctg(sc1, "noclip", "Atravessa paredes (salva colisão)", 220, function(v)
     noclipAtivo = v
-    if v then
+    if not v then
         local char = lp.Character
-        if char then for _, part in ipairs(char:GetChildren()) do if part:IsA("BasePart") then colisaoSalva[part] = part.CanCollide; part.CanCollide = false end end end
-    else
-        for part, estado in pairs(colisaoSalva) do if part and part.Parent then part.CanCollide = estado end end
-        colisaoSalva = {}
+        if char then for _, part in ipairs(char:GetChildren()) do if part:IsA("BasePart") then part.CanCollide=true end end end
     end
 end, false)
-Conectar(R.RenderStepped, function()
-    if noclipAtivo and lp.Character then for _, part in ipairs(lp.Character:GetChildren()) do if part:IsA("BasePart") then part.CanCollide = false end end end
-end)
--- K R L L X - V18.13 (PARTE 3/3)
--- ═══════════════════════════════════════════
--- ABA 3: ESP OTIMIZADO (DescendantAdded + Throttle)
--- ═══════════════════════════════════════════
-local p2 = pages[3]
-local sc2=C("ScrollingFrame",{Size=UDim2.new(1,-10,1,-10),Position=UDim2.fromOffset(5,5),BackgroundTransparency=1,ScrollBarThickness=4,ScrollBarImageColor3=TC,CanvasSize=UDim2.fromOffset(0,300)},p2)
 
--- Cache O(1) de nomes de itens
-local itensSet = {}
-for _, n in ipairs({"Keyboard","Phone_Keys","MusicBox_Key","Typewriter_Keys","Teeth_Key","Laptop_Keys","Calculator_Keys","CashBox_Keyhole"}) do
-    itensSet[n] = true
+-- ═══════════════════════════════════════════════════════
+-- ANTI JUMPSCARE V2 (GUI + ROSTO 3D + SOM)
+-- ═══════════════════════════════════════════════════════
+local antiJumpscareAtivo = false
+local jumpscareBloqueados = 0
+local jumpInfoLabel = nil
+
+local nomesSuspeitos = {"JUMPSCARE","SCARE","SUSTO","MONSTERFACE","FEAR","HORROR","STALKERFACE","JUMPFACE","SCREAM","FACEMESH","MONSTERHEAD"}
+local nomesSomSuspeito = {"JUMPSCARE","SCREAM","SUSTO","HORROR","SCARE","MONSTER","STALKER","FACEMESH"}
+
+local function nomeSuspeito(nome)
+    nome = (nome or ""):upper()
+    for _, s in ipairs(nomesSuspeitos) do
+        if nome:find(s) then return true end
+    end
+    return false
 end
 
--- Tabela com chave única (sem busca linear)
-local todosEsp = {} -- [objeto] = data
+local function somSuspeito(nome)
+    nome = (nome or ""):upper()
+    for _, s in ipairs(nomesSomSuspeito) do
+        if nome:find(s) then return true end
+    end
+    return false
+end
+
+local function contarBloqueio()
+    jumpscareBloqueados = jumpscareBloqueados + 1
+    if jumpInfoLabel and jumpInfoLabel.Parent then
+        jumpInfoLabel.Text = "🛡️ Bloqueados: " .. jumpscareBloqueados
+    end
+end
+
+-- Bloqueia ScreenGui com nome suspeito OU imagem gigante
+local function deveBloquearGUI(gui)
+    if not gui or not gui.Parent then return false end
+    if gui.Name == "KRLLX_UI" or gui.Name == "DIAG_LOCKERS" or gui.Name == "DIAG_ITENS" or gui.Name == "TopbarPlus" then return false end
+    if nomeSuspeito(gui.Name) then return true end
+    if gui:IsA("LayerCollector") then
+        for _, d in ipairs(gui:GetDescendants()) do
+            if d:IsA("ImageLabel") or d:IsA("Image") then
+                local ok1, sx = pcall(function() return d.AbsoluteSize.X end)
+                local ok2, sy = pcall(function() return d.AbsoluteSize.Y end)
+                if ok1 and ok2 and sx and sy then
+                    local cam = workspace.CurrentCamera
+                    local vw = cam and cam.ViewportSize.X or 1000
+                    local vh = cam and cam.ViewportSize.Y or 1000
+                    if sx > vw * 0.5 and sy > vh * 0.5 then return true end
+                end
+            end
+        end
+    end
+    return false
+end
+
+local function bloquearGUI(gui)
+    pcall(function() gui.Enabled = false end)
+    pcall(function()
+        for _, d in ipairs(gui:GetDescendants()) do
+            if d:IsA("Sound") then d:Stop(); d:Destroy() end
+        end
+    end)
+    pcall(function() gui:Destroy() end)
+    contarBloqueio()
+end
+
+-- ═══ DETECTA ROSTO 3D NA FRENTE DA CÂMERA (o caso real!) ═══
+local function deveBloquearPart3D(part)
+    local cam = workspace.CurrentCamera
+    if not cam then return false end
+    local camPos = cam.CFrame.Position
+    local partPos = part.Position
+    local dist = (partPos - camPos).Magnitude
+    -- Rosto aparece MUITO perto da câmera
+    if dist > 12 then return false end
+    -- Tem que ser grande pra cobrir a tela
+    local size = part.Size
+    if math.max(size.X, size.Y) < 6 then return false end
+    -- Nunca destruir o próprio personagem
+    local char = lp.Character
+    if char and part:IsDescendantOf(char) then return false end
+    -- Nome suspeito OU tem textura OU MeshPart grande perto da câmera
+    local temTexture = false
+    pcall(function()
+        for _, d in ipairs(part:GetChildren()) do
+            if d:IsA("Texture") or d:IsA("Decal") then temTexture = true end
+        end
+    end)
+    if nomeSuspeito(part.Name) then return true end
+    if temTexture and dist < 10 then return true end
+    if part:IsA("MeshPart") and dist < 8 and math.max(size.X, size.Y) > 8 then return true end
+    return false
+end
+
+local function bloquearPart3D(part)
+    pcall(function()
+        part.CFrame = CFrame.new(0, -1000, 0)
+        part.Transparency = 1
+        part.CanCollide = false
+    end)
+    pcall(function()
+        for _, d in ipairs(part:GetDescendants()) do
+            if d:IsA("Sound") then d:Stop() end
+        end
+    end)
+    contarBloqueio()
+end
+
+-- Bloqueia som de susto
+local function bloquearSom(sound)
+    pcall(function()
+        sound:Stop()
+        sound.Volume = 0
+        sound:Destroy()
+    end)
+    contarBloqueio()
+end
+
+local jumpConns = {}
+
+Ctg(sc1, "antiJump", "antiJumpDesc", 270, function(v)
+    antiJumpscareAtivo = v
+    -- Limpa conexões antigas
+    for _, c in ipairs(jumpConns) do pcall(function() c:Disconnect() end) end
+    jumpConns = {}
+    if v then
+        -- 1) GUIs novas na PlayerGui
+        table.insert(jumpConns, pg.ChildAdded:Connect(function(gui)
+            if not antiJumpscareAtivo then return end
+            task.wait(0.05)
+            if gui:IsA("LayerCollector") and deveBloquearGUI(gui) then
+                bloquearGUI(gui)
+            end
+        end))
+        -- 2) GUIs novas no CoreGui
+        pcall(function()
+            table.insert(jumpConns, game:GetService("CoreGui").ChildAdded:Connect(function(gui)
+                if not antiJumpscareAtivo then return end
+                task.wait(0.05)
+                if gui:IsA("LayerCollector") and gui.Name ~= "KRLLX_UI" and nomeSuspeito(gui.Name) then
+                    pcall(function() gui.Enabled = false end)
+                    pcall(function() gui:Destroy() end)
+                    contarBloqueio()
+                end
+            end))
+        end)
+        -- 3) PARTS 3D novas no workspace (ROSTO DO SUSTO!)
+        table.insert(jumpConns, workspace.DescendantAdded:Connect(function(obj)
+            if not antiJumpscareAtivo then return end
+            if obj:IsA("BasePart") then
+                -- Espera o part aparecer na frente da câmera
+                task.wait(0.05)
+                if obj.Parent and deveBloquearPart3D(obj) then
+                    bloquearPart3D(obj)
+                end
+            elseif obj:IsA("Sound") and somSuspeito(obj.Name) then
+                task.wait(0.05)
+                if obj.Parent then bloquearSom(obj) end
+            end
+        end))
+        -- 4) Limpa sustos já na tela
+        for _, gui in ipairs(pg:GetChildren()) do
+            if gui:IsA("LayerCollector") and deveBloquearGUI(gui) then bloquearGUI(gui) end
+        end
+    end
+end, false)
+
+jumpInfoLabel = C("TextLabel", {Size=UDim2.new(1,-10,0,20), Position=UDim2.fromOffset(5,322), BackgroundTransparency=1, Text="🛡️ Bloqueados: 0", TextColor3=VERDE, Font=Enum.Font.GothamBold, TextSize=11, TextXAlignment=Enum.TextXAlignment.Left, ZIndex=12}, sc1)
+-- ═══ ABA 3: ESP ═══
+local p2 = pages[3]
+local sc2 = C("ScrollingFrame", {Size=UDim2.new(1,-10,1,-10), Position=UDim2.fromOffset(5,5), BackgroundTransparency=1, ScrollBarThickness=4, ScrollBarImageColor3=TC, CanvasSize=UDim2.fromOffset(0,300)}, p2)
+
+local itensSet = {}
+for _, n in ipairs({"Keyboard","Phone_Keys","MusicBox_Key","Typewriter_Keys","Teeth_Key","Laptop_Keys","Calculator_Keys","CashBox_Keyhole"}) do itensSet[n] = true end
+
+local todosEsp = {}
 
 local function criarHighlightComNome(model, root, cor, nome, fillTransp)
     if not model or not root or todosEsp[model] then return end
     local ok, data = pcall(function()
         local hl = Instance.new("Highlight")
-        hl.FillColor = cor; hl.FillTransparency = fillTransp; hl.OutlineColor = cor; hl.OutlineTransparency = 0
+        hl.FillColor=cor; hl.FillTransparency=fillTransp; hl.OutlineColor=cor; hl.OutlineTransparency=0
         hl.Parent = model
         local bb = Instance.new("BillboardGui")
-        bb.Size = UDim2.fromOffset(160, 26); bb.StudsOffset = Vector3.new(0, 3, 0); bb.AlwaysOnTop = true
+        bb.Size=UDim2.fromOffset(160,26); bb.StudsOffset=Vector3.new(0,3,0); bb.AlwaysOnTop=true
         bb.Parent = root
         local lbl = Instance.new("TextLabel")
-        lbl.Size = UDim2.fromScale(1,1); lbl.BackgroundTransparency = 1; lbl.Text = nome; lbl.TextColor3 = cor
-        lbl.Font = Enum.Font.GothamBlack; lbl.TextSize = 14; lbl.TextStrokeColor3 = Color3.new(0,0,0); lbl.TextStrokeTransparency = 0
+        lbl.Size=UDim2.fromScale(1,1); lbl.BackgroundTransparency=1; lbl.Text=nome; lbl.TextColor3=cor
+        lbl.Font=Enum.Font.GothamBlack; lbl.TextSize=14; lbl.TextStrokeColor3=Color3.new(0,0,0); lbl.TextStrokeTransparency=0
         lbl.Parent = bb
-        return {hl = hl, bb = bb, lbl = lbl, root = root, nome = nome, model = model}
+        return {hl=hl, bb=bb, lbl=lbl, root=root, nome=nome, model=model}
     end)
     if ok and data then todosEsp[model] = data end
 end
@@ -313,7 +541,6 @@ local function destruirEsp(model)
     todosEsp[model] = nil
 end
 
--- ═══ ESP PLAYERS ═══
 local espPlayersAtivo = false
 local function aplicarESPPlayer(player)
     if not espPlayersAtivo then return end
@@ -331,23 +558,13 @@ Ctg(sc2, "espPlayers", "Destaca outros jogadores", 10, function(v)
         for _, pl in ipairs(P:GetPlayers()) do if pl ~= lp then aplicarESPPlayer(pl) end end
     end
 end, false)
-Conectar(P.PlayerAdded, function(pl)
-    pl.CharacterAdded:Connect(function()
-        if espPlayersAtivo and pl ~= lp then task.wait(0.5) aplicarESPPlayer(pl) end
-    end)
-end)
+Conectar(P.PlayerAdded, function(pl) pl.CharacterAdded:Connect(function() if espPlayersAtivo and pl ~= lp then task.wait(0.5) aplicarESPPlayer(pl) end end) end)
 Conectar(P.PlayerRemoving, function(pl) if pl.Character then destruirEsp(pl.Character) end end)
 for _, pl in ipairs(P:GetPlayers()) do
-    if pl ~= lp then
-        pl.CharacterAdded:Connect(function()
-            if espPlayersAtivo then task.wait(0.5) aplicarESPPlayer(pl) end
-        end)
-    end
+    if pl ~= lp then pl.CharacterAdded:Connect(function() if espPlayersAtivo then task.wait(0.5) aplicarESPPlayer(pl) end end) end
 end
 
--- ═══ ESP STALKER (cache de lista, scan a cada 1s) ═══
-local espStalkerAtivo = false
-local stalkerCache = {}
+local espStalkerAtivo = false; local stalkerCache = {}
 local function acharStalkers()
     local lista = {}
     local function scan(parent, depth)
@@ -356,9 +573,7 @@ local function acharStalkers()
             if child:IsA("Model") then
                 local hum = child:FindFirstChildOfClass("Humanoid")
                 local root = child:FindFirstChild("HumanoidRootPart")
-                if hum and root and not P:GetPlayerFromCharacter(child) and root.Position.Y > -50 then
-                    table.insert(lista, child)
-                end
+                if hum and root and not P:GetPlayerFromCharacter(child) and root.Position.Y > -50 then table.insert(lista, child) end
             end
             scan(child, depth + 1)
         end
@@ -376,121 +591,61 @@ local function atualizarStalker()
             if root then criarHighlightComNome(m, root, VERMELHO, "⚠ STALKER", 0.5) end
         end
     end
-    for m, _ in pairs(stalkerCache) do
-        if not atuais[m] then destruirEsp(m) end
-    end
+    for m, _ in pairs(stalkerCache) do if not atuais[m] then destruirEsp(m) end end
     stalkerCache = atuais
 end
 Ctg(sc2, "espStalker", "Destaca o Stalker (Monster)", 55, function(v)
     espStalkerAtivo = v
-    if not v then
-        for m, _ in pairs(stalkerCache) do destruirEsp(m) end
-        stalkerCache = {}
-    else
-        atualizarStalker()
-    end
+    if not v then for m, _ in pairs(stalkerCache) do destruirEsp(m) end; stalkerCache = {}
+    else atualizarStalker() end
 end, false)
-task.spawn(function() while rodando do if espStalkerAtivo then atualizarStalker() end task.wait(1) end end)
+task.spawn(function() while rodando do if espStalkerAtivo then atualizarStalker() end; task.wait(2) end end)
 
--- ═══ ESP OBJETOS (OTIMIZADO: DescendantAdded + scan inicial) ═══
-local espObjetosAtivo = false
-local pickupsCache = {}
-local keysCache = {}
-
+local espObjetosAtivo = false; local pickupsCache = {}; local keysCache = {}
 local function processarPickup(model)
-    if not model or not model:IsA("Model") then return end
-    if todosEsp[model] then return end
+    if not model or not model:IsA("Model") or todosEsp[model] then return end
     local primary = model.PrimaryPart
-    if primary then
-        criarHighlightComNome(model, primary, AMARELO, model.Name, 0.4)
-        pickupsCache[model] = true
-    end
+    if primary then criarHighlightComNome(model, primary, AMARELO, model.Name, 0.4); pickupsCache[model] = true end
 end
-
 local function processarKey(part)
-    if not part or not (part:IsA("BasePart") or part:IsA("MeshPart")) then return end
-    if todosEsp[part] then return end
-    if itensSet[part.Name] then
-        criarHighlightComNome(part, part, AMARELO, part.Name, 0.4)
-        keysCache[part] = true
-    end
+    if not part or not (part:IsA("BasePart") or part:IsA("MeshPart")) or todosEsp[part] then return end
+    if itensSet[part.Name] then criarHighlightComNome(part, part, AMARELO, part.Name, 0.4); keysCache[part] = true end
 end
-
 local function scanItensInicial()
-    -- 1. Pasta Pickups (51 itens)
     local pickups = workspace:FindFirstChild("Pickups")
-    if pickups then
-        for _, item in ipairs(pickups:GetChildren()) do
-            if item:IsA("Model") then processarPickup(item) end
-        end
-    end
-    -- 2. Keys soltas (18 itens) - scan único inicial
+    if pickups then for _, item in ipairs(pickups:GetChildren()) do if item:IsA("Model") then processarPickup(item) end end end
     local function scan(parent, depth)
         if depth > 6 then return end
         for _, child in ipairs(parent:GetChildren()) do
-            if child:IsA("BasePart") or child:IsA("MeshPart") then
-                if itensSet[child.Name] then processarKey(child) end
-            end
+            if child:IsA("BasePart") or child:IsA("MeshPart") then if itensSet[child.Name] then processarKey(child) end end
             pcall(function() scan(child, depth + 1) end)
         end
     end
     pcall(function() scan(workspace, 0) end)
 end
-
--- Limpa itens removidos (checagem leve a cada 3s)
 local function limparRemovidos()
-    for model, _ in pairs(pickupsCache) do
-        if not model or not model.Parent then
-            destruirEsp(model)
-            pickupsCache[model] = nil
-        end
-    end
-    for part, _ in pairs(keysCache) do
-        if not part or not part.Parent then
-            destruirEsp(part)
-            keysCache[part] = nil
-        end
-    end
+    for model, _ in pairs(pickupsCache) do if not model or not model.Parent then destruirEsp(model); pickupsCache[model]=nil end end
+    for part, _ in pairs(keysCache) do if not part or not part.Parent then destruirEsp(part); keysCache[part]=nil end end
 end
-
--- Escuta novos itens sem re-escanear tudo (OTIMIZAÇÃO PRINCIPAL)
 Conectar(workspace.DescendantAdded, function(obj)
     if not espObjetosAtivo then return end
     if obj:IsA("Model") then
-        -- Verifica se é filho direto de Pickups
         local parent = obj.Parent
-        if parent and parent.Name == "Pickups" then
-            task.wait(0.2) -- espera PrimaryPart carregar
-            processarPickup(obj)
-        end
+        if parent and parent.Name == "Pickups" then task.wait(0.2); processarPickup(obj) end
     elseif obj:IsA("BasePart") or obj:IsA("MeshPart") then
-        if itensSet[obj.Name] then
-            processarKey(obj)
-        end
+        if itensSet[obj.Name] then processarKey(obj) end
     end
 end)
-
 Ctg(sc2, "espObjetos", "Destaca itens (amarelo)", 100, function(v)
     espObjetosAtivo = v
     if not v then
         for model, _ in pairs(pickupsCache) do destruirEsp(model) end
         for part, _ in pairs(keysCache) do destruirEsp(part) end
-        pickupsCache = {}
-        keysCache = {}
-    else
-        scanItensInicial()
-    end
+        pickupsCache = {}; keysCache = {}
+    else scanItensInicial() end
 end, false)
+task.spawn(function() while rodando do if espObjetosAtivo then limparRemovidos() end; task.wait(3) end end)
 
--- Limpeza periódica leve (a cada 3s)
-task.spawn(function()
-    while rodando do
-        if espObjetosAtivo then limparRemovidos() end
-        task.wait(3)
-    end
-end)
-
--- ═══ THROTTLE DE DISTÂNCIA (0.2s em vez de 60fps) ═══
 task.spawn(function()
     while rodando do
         if Camera then
@@ -498,20 +653,16 @@ task.spawn(function()
             for _, d in pairs(todosEsp) do
                 pcall(function()
                     if d.root and d.root.Parent and d.lbl and d.lbl.Parent then
-                        local dist = math.floor((d.root.Position - cp).Magnitude)
-                        d.lbl.Text = d.nome .. " [" .. dist .. "m]"
+                        d.lbl.Text = d.nome .. " [" .. math.floor((d.root.Position - cp).Magnitude) .. "m]"
                     end
                 end)
             end
         end
-        task.wait(0.2)
+        task.wait(0.5)
     end
 end)
 
--- ═══ RAY-X (slider com debounce) ═══
-local paredesOriginais = {}
-local paredesAfetadas = {}
-local ultimoTransp = -1
+local paredesOriginais = {}; local paredesAfetadas = {}; local ultimoTransp = -1
 local function coletarParedes()
     if #paredesAfetadas > 0 then return end
     local function processar(parent)
@@ -519,7 +670,7 @@ local function coletarParedes()
             if child:IsA("BasePart") then
                 local nome = child.Name:lower()
                 if nome:find("wall") or nome:find("door") or nome:find("frame") or nome:find("lintel") or nome:find("ceiling") or nome:find("pillar") or nome:find("column") or nome:find("skirting") then
-                    if not paredesOriginais[child] then paredesOriginais[child] = {Transparency = child.Transparency, Material = child.Material} end
+                    if not paredesOriginais[child] then paredesOriginais[child] = {Transparency=child.Transparency, Material=child.Material} end
                     table.insert(paredesAfetadas, child)
                 end
             end
@@ -533,26 +684,332 @@ Csl(sc2, "rayx", 150, 0, 100, 0, function(v)
     if transp == ultimoTransp then return end
     ultimoTransp = transp
     if transp <= 0.01 then
-        for _, part in ipairs(paredesAfetadas) do
-            pcall(function()
-                local dados = paredesOriginais[part]
-                if dados and part and part.Parent then part.Transparency = dados.Transparency; part.Material = dados.Material end
-            end)
-        end
+        for _, part in ipairs(paredesAfetadas) do pcall(function() local dados=paredesOriginais[part]; if dados and part and part.Parent then part.Transparency=dados.Transparency; part.Material=dados.Material end end) end
         paredesAfetadas = {}
     else
         coletarParedes()
-        for _, part in ipairs(paredesAfetadas) do
-            pcall(function()
-                if part and part.Parent then part.Transparency = transp; part.Material = Enum.Material.Glass end
-            end)
-        end
+        for _, part in ipairs(paredesAfetadas) do pcall(function() if part and part.Parent then part.Transparency=transp; part.Material=Enum.Material.Glass end end) end
     end
 end)
 
--- ═══ ABA 4: TELEPORTE ═══
-local p3 = pages[4]
-local sc3=C("ScrollingFrame",{Size=UDim2.new(1,-10,1,-10),Position=UDim2.fromOffset(5,5),BackgroundTransparency=1,ScrollBarThickness=4,ScrollBarImageColor3=TC,CanvasSize=UDim2.fromOffset(0,200)},p3)
+-- ═══════════════════════════════════════════════════════
+-- ABA 4: AUTO FARM V13 (META + ANTI-VOID + MOBILE)
+-- ═══════════════════════════════════════════════════════
+local pAF = pages[4]
+local scAF = C("ScrollingFrame", {Size=UDim2.new(1,-10,1,-10), Position=UDim2.fromOffset(5,5), BackgroundTransparency=1, ScrollBarThickness=4, ScrollBarImageColor3=TC, CanvasSize=UDim2.fromOffset(0,520)}, pAF)
+
+local ELEVADOR_POS = Vector3.new(222.99, 2.99, 365.64)
+local safeZones = {
+    {nome = "Elevador", pos = ELEVADOR_POS, raio = 18},
+    {nome = "Loja", pos = Vector3.new(370, 2.5, 270), raio = 20},
+}
+
+local function itemEmSafeZone(pos)
+    for _, zona in ipairs(safeZones) do
+        if (pos - zona.pos).Magnitude <= zona.raio then return true end
+    end
+    return false
+end
+
+local valoresItens = {
+    GoldBar = 800, CashBox = 500, Safe = 150, Trophy = 400, Statue = 350,
+    Briefcase = 300, Maleta = 300, Suitcase = 300, Laptop = 120, Notebook = 104,
+    Typewriter = 100, Radio = 60, Teeth = 50, Extinguisher = 45, AirHorn = 40,
+    Clock = 35, Polaroid = 35, Lamp = 32, Phone = 30, SnowGlobe = 30,
+    Medkit = 25, Fan = 25, Cactus = 26, Calculator = 24, Stapler = 20,
+    Flare = 20, Mug = 18, Duck = 6, Toolbox = 22, Watch = 80
+}
+
+local slotsPorItem = {
+    GoldBar = 2, CashBox = 2, Briefcase = 2, Maleta = 2, Suitcase = 2, Safe = 2,
+    Statue = 2, Trophy = 2, Typewriter = 2, Laptop = 2, Notebook = 2,
+    Radio = 2, Extinguisher = 2, AirHorn = 2, Cactus = 2,
+    Fan = 2, Lamp = 2, SnowGlobe = 2
+}
+
+local ciclosFeitos = 0
+local lucroTotal = 0
+
+local statusFrame = C("Frame", {Size=UDim2.new(1,-10,0,130), Position=UDim2.fromOffset(5,5), BackgroundColor3=BOX_BG, BackgroundTransparency=0.3, ZIndex=12}, scAF)
+C("UICorner", {CornerRadius=UDim.new(0,10)}, statusFrame)
+C("TextLabel", {Size=UDim2.new(1,-10,0,16), Position=UDim2.fromOffset(5,4), BackgroundTransparency=1, Text="📊 STATUS", TextColor3=TC, Font=Enum.Font.GothamBlack, TextSize=10, TextXAlignment=Enum.TextXAlignment.Left, ZIndex=13}, statusFrame)
+local statusLabel = C("TextLabel", {Size=UDim2.new(1,-10,0,20), Position=UDim2.fromOffset(5,20), BackgroundTransparency=1, Text="⏸️ Parado", TextColor3=W, Font=Enum.Font.GothamBold, TextSize=11, TextXAlignment=Enum.TextXAlignment.Left, ZIndex=13}, statusFrame)
+local debugLabel = C("TextLabel", {Size=UDim2.new(1,-10,0,20), Position=UDim2.fromOffset(5,40), BackgroundTransparency=1, Text="🔍 Aguardando...", TextColor3=CINZA, Font=Enum.Font.Code, TextSize=9, TextXAlignment=Enum.TextXAlignment.Left, TextTruncate=Enum.TextTruncate.AtEnd, ZIndex=13}, statusFrame)
+local radarLabel = C("TextLabel", {Size=UDim2.new(1,-10,0,16), Position=UDim2.fromOffset(5,58), BackgroundTransparency=1, Text="📡 Radar: Seguro", TextColor3=VERDE, Font=Enum.Font.GothamBold, TextSize=10, TextXAlignment=Enum.TextXAlignment.Left, ZIndex=13}, statusFrame)
+local metaLabel = C("TextLabel", {Size=UDim2.new(1,-10,0,16), Position=UDim2.fromOffset(5,76), BackgroundTransparency=1, Text="🎯 Meta: $0 / $0", TextColor3=DOURADO, Font=Enum.Font.GothamBold, TextSize=10, TextXAlignment=Enum.TextXAlignment.Left, ZIndex=13}, statusFrame)
+local ciclosLabel = C("TextLabel", {Size=UDim2.new(0.5,-5,0,16), Position=UDim2.fromOffset(5,96), BackgroundTransparency=1, Text="Ciclos: 0", TextColor3=AMARELO, Font=Enum.Font.GothamBold, TextSize=10, TextXAlignment=Enum.TextXAlignment.Left, ZIndex=13}, statusFrame)
+local lucroLabel = C("TextLabel", {Size=UDim2.new(0.5,-5,0,16), Position=UDim2.fromOffset(175,96), BackgroundTransparency=1, Text="Lucro: $0", TextColor3=VERDE, Font=Enum.Font.GothamBold, TextSize=10, TextXAlignment=Enum.TextXAlignment.Left, ZIndex=13}, statusFrame)
+
+local function atualizarStatus(texto) if statusLabel then statusLabel.Text = "📊 " .. texto end end
+local function atualizarDebug(texto) if debugLabel then debugLabel.Text = "🔍 " .. texto end end
+local function atualizarRadar(texto, cor)
+    if radarLabel then radarLabel.Text = "📡 Radar: " .. texto; radarLabel.TextColor3 = cor or VERDE end
+end
+local function atualizarMeta(dinheiro, meta)
+    if metaLabel then metaLabel.Text = "🎯 Meta: $" .. dinheiro .. " / $" .. meta end
+end
+
+local itensFalhos = {}
+local function itemEstaBloqueado(item)
+    local d = itensFalhos[item]
+    if not d then return false end
+    if os.clock() > d.expira then itensFalhos[item] = nil; return false end
+    return true
+end
+local function marcarItemFalho(item)
+    local d = itensFalhos[item]
+    if not d then itensFalhos[item] = {tentativas = 1, expira = os.clock() + 5}
+    else d.tentativas = d.tentativas + 1; d.expira = os.clock() + (d.tentativas >= 2 and 10 or 5) end
+end
+local function limparCooldowns()
+    local now = os.clock()
+    for item, d in pairs(itensFalhos) do if now > d.expira then itensFalhos[item] = nil end end
+end
+
+local dinheiroAtual = 0
+local metaAtual = 0
+local pisoAtual = 0
+local metaBatida = false
+
+local function lerMetaFase()
+    local playerGui = lp:FindFirstChild("PlayerGui")
+    if not playerGui then return end
+    for _, gui in ipairs(playerGui:GetDescendants()) do
+        if gui:IsA("TextLabel") and gui.Text then
+            local texto = gui.Text
+            local dinheiro, meta = texto:match("%$(%d+)%s*/%s*%$(%d+)")
+            if dinheiro and meta then
+                dinheiroAtual = tonumber(dinheiro) or 0
+                metaAtual = tonumber(meta) or 0
+            end
+            local piso = texto:match("Piso%s+(%d+)")
+            if piso then pisoAtual = tonumber(piso) or 0 end
+        end
+    end
+    atualizarMeta(dinheiroAtual, metaAtual)
+    if metaAtual > 0 and dinheiroAtual >= metaAtual then
+        if not metaBatida then
+            metaBatida = true
+            atualizarStatus("🎯 META BATIDA! Voltando ao elevador...")
+            atualizarDebug("🔍 $" .. dinheiroAtual .. " >= $" .. metaAtual)
+        end
+    else
+        metaBatida = false
+    end
+end
+
+local function verificarBotoesMobile()
+    local playerGui = lp:FindFirstChild("PlayerGui")
+    if not playerGui then return end
+    for _, gui in ipairs(playerGui:GetDescendants()) do
+        if gui:IsA("ScreenGui") then
+            pcall(function() gui.Enabled = true end)
+        end
+        if gui:IsA("TextButton") or gui:IsA("ImageButton") then
+            local texto = ""
+            pcall(function() texto = gui.Text end)
+            if texto:upper():find("CORRER") or texto:upper():find("USAR") or texto:upper():find("LOJA") then
+                pcall(function() gui.Visible = true end)
+                pcall(function() gui.Parent.Visible = true end)
+            end
+        end
+    end
+end
+
+local stalkerPerto = false
+local function verificarStalkerPerto()
+    local char = lp.Character
+    if not char then return false end
+    local root = char:FindFirstChild("HumanoidRootPart")
+    if not root then return false end
+    local minhaPos = root.Position
+    local distanciaMinima = 999
+    local function scan(parent, depth)
+        if depth > 4 then return end
+        for _, child in ipairs(parent:GetChildren()) do
+            if child:IsA("Model") then
+                local hum = child:FindFirstChildOfClass("Humanoid")
+                local hrp = child:FindFirstChild("HumanoidRootPart")
+                if hum and hrp and not P:GetPlayerFromCharacter(child) and hrp.Position.Y > -50 then
+                    local dist = (hrp.Position - minhaPos).Magnitude
+                    if dist < distanciaMinima then distanciaMinima = dist end
+                end
+            end
+            scan(child, depth + 1)
+        end
+    end
+    scan(workspace, 0)
+    local perto = distanciaMinima < 40
+    if perto then
+        atualizarRadar("⚠️ STALKER A " .. math.floor(distanciaMinima) .. "m!", VERMELHO)
+    else
+        atualizarRadar("✅ Seguro", VERDE)
+    end
+    stalkerPerto = perto
+    return perto
+end
+
+local ALTURA_SEGURA = 5
+
+local function teleportarSimples(pos)
+    local char = lp.Character
+    if not char then return end
+    local root = char:FindFirstChild("HumanoidRootPart")
+    if not root then return end
+    root.CFrame = CFrame.new(pos.X, pos.Y + ALTURA_SEGURA, pos.Z)
+end
+
+local function teleportarElevador()
+    local char = lp.Character
+    if not char then return end
+    local root = char:FindFirstChild("HumanoidRootPart")
+    if not root then return end
+    root.CFrame = CFrame.new(ELEVADOR_POS.X, ELEVADOR_POS.Y + ALTURA_SEGURA, ELEVADOR_POS.Z)
+end
+
+local function verificarVoidAgressivo()
+    local char = lp.Character
+    if not char then return false end
+    local root = char:FindFirstChild("HumanoidRootPart")
+    if not root then return false end
+    if root.Position.Y < -15 then
+        atualizarDebug("🕳️ VOID! Resgatando...")
+        teleportarElevador()
+        task.wait(1.5)
+        return true
+    end
+    local rayOrigin = root.Position
+    local rayDirection = Vector3.new(0, -10, 0)
+    local raycastParams = RaycastParams.new()
+    raycastParams.FilterDescendantsInstances = {char}
+    raycastParams.FilterType = Enum.RaycastFilterType.Exclude
+    local raycastResult = workspace:Raycast(rayOrigin, rayDirection, raycastParams)
+    if not raycastResult then
+        atualizarDebug("⚠️ Sem chão! Teleportando...")
+        teleportarElevador()
+        task.wait(1)
+        return true
+    end
+    return false
+end
+
+local function acharItemMaisCaro()
+    local pickups = workspace:FindFirstChild("Pickups")
+    if not pickups then return nil, -1 end
+    local melhor = nil; local melhorValor = -1
+    for _, item in ipairs(pickups:GetChildren()) do
+        if item:IsA("Model") and item.PrimaryPart and not itemEstaBloqueado(item) then
+            local pos = item.PrimaryPart.Position
+            if not itemEmSafeZone(pos) then
+                local valor = valoresItens[item.Name] or 0
+                if valor > melhorValor then melhorValor = valor; melhor = item end
+            end
+        end
+    end
+    return melhor, melhorValor
+end
+
+local function contarSlotsOcupados()
+    local backpack = lp:FindFirstChild("Backpack")
+    if not backpack then return 0 end
+    local total = 0
+    for _, item in ipairs(backpack:GetChildren()) do
+        if item:IsA("Tool") then total = total + (slotsPorItem[item.Name] or 1) end
+    end
+    local char = lp.Character
+    if char then
+        local toolMao = char:FindFirstChildOfClass("Tool")
+        if toolMao then total = total + (slotsPorItem[toolMao.Name] or 1) end
+    end
+    return total
+end
+
+local function garantirColisaoAtiva()
+    local char = lp.Character
+    if not char then return end
+    for _, part in ipairs(char:GetChildren()) do
+        if part:IsA("BasePart") then part.CanCollide = true end
+    end
+end
+
+local function pegarItem(item)
+    if not item or not item.PrimaryPart then return false end
+    garantirColisaoAtiva()
+    local prompt = nil
+    for _, d in ipairs(item:GetDescendants()) do
+        if d:IsA("ProximityPrompt") then prompt = d; break end
+    end
+    if not prompt then atualizarDebug("❌ Falhou em largar (" .. falhasLargar .. ")")
+    end
+    for _, item in ipairs(backpack:GetChildren()) do
+        atualizarDebug("🔍 Começando...")
+    if char:FindFirstChildOfClass("Tool") then aindaTem = true end
+task.spawn(function()
+                        atualizarDebug("🔍 Watchdog")
+            end
+            itensLargados = itensLargados + 1
+                        itensFalhos = {}
+            if item:IsA("Tool") then toolBackpack = item; break end
+                        modoLargando = true
+        if not toolMao then
+                            if falhasLargar >= 3 then
+    return not aindaTem
+    local ultimoProgresso = os.clock()
+            atualizarDebug("📊 Largados: " .. itensLargados)
+        end
+            atualizarDebug("✅ Esvaziou!")
+                                modoLargando = false
+end
+    local slotsAnteriores = -1
+        else
+        if toolBackpack then
+            verificarBotoesMobile()
+                                falhasLargar = 0
+
+            pcall(function() toolBackpack.Parent = char end)
+                                itensFalhos = {}
+                            end
+                            task.wait(2)
+                        end
+                        task.wait(1)
+                    else
+                        local item, valor = acharItemMaisCaro()
+                        if item then
+                            contagemSemItem = 0
+                            atualizarStatus("Pegando " .. item.Name .. " ($" .. valor .. ")")
+                            if pegarItem(item) then ultimoProgresso = os.clock()
+                            else marcarItemFalho(item); atualizarStatus("⚠️ Falhou em " .. item.Name) end
+                            task.wait(0.4)
+                        else
+                            contagemSemItem = contagemSemItem + 1
+                            atualizarStatus("Sem itens (" .. contagemSemItem .. ")")
+                            if contagemSemItem > 5 then
+                                itensFalhos = {}
+                                contagemSemItem = 0
+                            end
+                            task.wait(3)
+                        end
+                    end
+                end
+            else
+                atualizarStatus("Aguardando spawn...")
+                task.wait(2)
+            end
+        else
+            if not esperandoElevador then
+                modoLargando = false
+                contagemSemItem = 0
+                falhasLargar = 0
+            end
+            task.wait(1)
+        end
+        task.wait(0.3)
+    end
+end)
+-- ═══ ABA 5: TELEPORTE ═══
+local p3 = pages[5]
+local sc3 = C("ScrollingFrame", {Size=UDim2.new(1,-10,1,-10), Position=UDim2.fromOffset(5,5), BackgroundTransparency=1, ScrollBarThickness=4, ScrollBarImageColor3=TC, CanvasSize=UDim2.fromOffset(0,300)}, p3)
+
 local function teleportarParaElevador()
     local char = lp.Character
     if char then
@@ -560,75 +1017,143 @@ local function teleportarParaElevador()
         if root then root.CFrame = CFrame.new(222.99313354492188, 2.9980249404907227, 365.6459655761719) end
     end
 end
-local tpBtn = C("TextButton", {Size = UDim2.new(1, -10, 0, 45), Position = UDim2.fromOffset(5, 10), BackgroundColor3 = TC, Text = "🛗 TELEPORTAR PARA ELEVADOR", TextColor3 = DB, Font = Enum.Font.GothamBlack, TextSize = 14, ZIndex = 13}, sc3)
-C("UICorner", {CornerRadius = UDim.new(0, 10)}, tpBtn); C("UIStroke", {Color = TC, Thickness = 2}, tpBtn)
-tpBtn.MouseButton1Click:Connect(teleportarParaElevador)
-local painelTp = C("Frame", {Size = UDim2.fromOffset(160, 120), Position = UDim2.new(0, 10, 0, 100), BackgroundColor3 = Color3.fromRGB(25, 25, 30), BackgroundTransparency = 0.1, Visible = false, ZIndex = 900}, sg)
-C("UICorner", {CornerRadius = UDim.new(0, 12)}, painelTp); C("UIStroke", {Color = TC, Thickness = 2, Transparency = 0.3}, painelTp)
-local headerTp = C("Frame", {Size = UDim2.new(1, 0, 0, 30), BackgroundColor3 = Color3.fromRGB(40, 40, 50), ZIndex = 901}, painelTp)
-C("UICorner", {CornerRadius = UDim.new(0, 12)}, headerTp)
-C("TextLabel", {Size = UDim2.new(1, -30, 1, 0), Position = UDim2.fromOffset(10, 0), BackgroundTransparency = 1, Text = "⚡ TP RÁPIDO", TextColor3 = TC, Font = Enum.Font.GothamBlack, TextSize = 12, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 902}, headerTp)
-local closeTpBtn = C("TextButton", {Size = UDim2.fromOffset(20, 20), Position = UDim2.new(1, -25, 0, 5), BackgroundTransparency = 1, Text = "✕", TextColor3 = VERMELHO, Font = Enum.Font.GothamBlack, TextSize = 14, ZIndex = 902}, headerTp)
-local tpRapidoBtn = C("TextButton", {Size = UDim2.new(1, -20, 0, 50), Position = UDim2.fromOffset(10, 40), BackgroundColor3 = VERDE, Text = "🛗 ELEVADOR", TextColor3 = DB, Font = Enum.Font.GothamBlack, TextSize = 14, ZIndex = 902}, painelTp)
-C("UICorner", {CornerRadius = UDim.new(0, 8)}, tpRapidoBtn); C("UIStroke", {Color = Color3.fromRGB(60, 200, 100), Thickness = 1}, tpRapidoBtn)
+
+local function teleportarItemCaro()
+    local item = acharItemMaisCaro()
+    if item and item.PrimaryPart then teleportarSimples(item.PrimaryPart.Position) end
+end
+
+local function criarBotaoElegante(pai, texto, corTexto, y, callback)
+    local btn = C("TextButton", {Size = UDim2.new(1, -10, 0, 48), Position = UDim2.fromOffset(5, y), BackgroundColor3 = BTN_BG, BackgroundTransparency = 0.35, Text = texto, TextColor3 = corTexto or W, Font = Enum.Font.GothamBlack, TextSize = 13, ZIndex = 13}, pai)
+    C("UICorner", {CornerRadius = UDim.new(0, 10)}, btn)
+    C("UIStroke", {Color = Color3.fromRGB(80, 80, 90), Thickness = 1, Transparency = 0.5}, btn)
+    btn.MouseEnter:Connect(function() pcall(function() T:Create(btn, TweenInfo.new(0.15), {BackgroundTransparency = 0.2}):Play() end) end)
+    btn.MouseLeave:Connect(function() pcall(function() T:Create(btn, TweenInfo.new(0.15), {BackgroundTransparency = 0.35}):Play() end) end)
+    btn.MouseButton1Click:Connect(callback)
+    return btn
+end
+
+criarBotaoElegante(sc3, "🛗 TELEPORTAR PARA ELEVADOR", TC, 10, teleportarParaElevador)
+criarBotaoElegante(sc3, "💰 TP ITEM MAIS CARO (fora safe zones)", DOURADO, 65, teleportarItemCaro)
+
+local painelItemCaro = C("Frame", {Size = UDim2.fromOffset(220, 70), Position = UDim2.new(0, 10, 0, 170), BackgroundColor3 = Color3.fromRGB(25, 25, 30), BackgroundTransparency = 0.2, Visible = false, ZIndex = 900, Active = false}, sg)
+C("UICorner", {CornerRadius=UDim.new(0, 14)}, painelItemCaro)
+C("UIStroke", {Color = Color3.fromRGB(80, 80, 90), Thickness = 1, Transparency = 0.6}, painelItemCaro)
+local dragHandleItem = C("Frame", {Size = UDim2.new(1, 0, 0, 14), Position = UDim2.new(0, 0, 0, 0), BackgroundTransparency = 1, ZIndex = 905, Active = true}, painelItemCaro)
+local itemCaroLabel = C("TextLabel", {Size = UDim2.new(1, -16, 0, 26), Position = UDim2.fromOffset(8, 6), BackgroundTransparency = 1, Text = "🏆 Procurando...", TextColor3 = DOURADO, Font = Enum.Font.GothamBlack, TextSize = 13, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 901}, painelItemCaro)
+local itemCaroInfo = C("TextLabel", {Size = UDim2.new(1, -16, 0, 22), Position = UDim2.new(0, 8, 0, 32), BackgroundTransparency = 1, Text = "Valor: $0 | Dist: --m", TextColor3 = W, Font = Enum.Font.GothamBold, TextSize = 11, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 901}, painelItemCaro)
+local itemCaroBtn = C("TextButton", {Size = UDim2.new(1, -16, 0, 18), Position = UDim2.fromOffset(8, 50), BackgroundColor3 = BTN_BG, BackgroundTransparency = 0.3, Text = "⚡ IR AGORA", TextColor3 = DOURADO, Font = Enum.Font.GothamBlack, TextSize = 10, ZIndex = 902, Active = true}, painelItemCaro)
+C("UICorner", {CornerRadius=UDim.new(0, 6)}, itemCaroBtn)
+C("UIStroke", {Color = DOURADO, Thickness = 1, Transparency = 0.5}, itemCaroBtn)
+itemCaroBtn.MouseButton1Click:Connect(teleportarItemCaro)
+
+local function criarPainelDragavel(painel, dragHandle)
+    local drag, dragStart, dragOrig = false, nil, nil
+    Conectar(dragHandle.InputBegan, function(i)
+        if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then
+            drag = true; dragStart = i.Position; dragOrig = painel.Position
+            i.Changed:Connect(function() if i.UserInputState == Enum.UserInputState.End then drag = false end end)
+        end
+    end)
+    Conectar(U.InputChanged, function(i)
+        if drag and (i.UserInputType == Enum.UserInputType.MouseMovement or i.UserInputType == Enum.UserInputType.Touch) then
+            local delta = i.Position - dragStart
+            local cam = workspace.CurrentCamera
+            if cam then
+                local vps = cam.ViewportSize
+                painel.Position = UDim2.fromOffset(math.clamp(dragOrig.X.Offset + delta.X, 0, vps.X - painel.AbsoluteSize.X), math.clamp(dragOrig.Y.Offset + delta.Y, 0, vps.Y - painel.AbsoluteSize.Y))
+            end
+        end
+    end)
+    Conectar(U.InputEnded, function(i) if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then drag = false end end)
+end
+criarPainelDragavel(painelItemCaro, dragHandleItem)
+
+task.spawn(function()
+    while rodando do
+        if painelItemCaro.Visible then
+            local item, valor = acharItemMaisCaro()
+            if item and item.PrimaryPart then
+                itemCaroLabel.Text = "🏆 " .. item.Name
+                local dist = "???"
+                local char = lp.Character
+                if char then
+                    local root = char:FindFirstChild("HumanoidRootPart")
+                    if root then dist = tostring(math.floor((root.Position - item.PrimaryPart.Position).Magnitude)) .. "m" end
+                end
+                itemCaroInfo.Text = "Valor: $" .. valor .. " | Dist: " .. dist
+            else
+                itemCaroLabel.Text = "🏆 Nenhum item (ou todos em safe zone)"
+                itemCaroInfo.Text = "Valor: $0 | Dist: ---"
+            end
+        end
+        task.wait(1)
+    end
+end)
+
+local painelItemVisivel = false
+local toggleItemBtn = criarBotaoElegante(sc3, "📌 MOSTRAR ITEM MAIS CARO", W, 120, function()
+    painelItemVisivel = not painelItemVisivel
+    if painelItemCaro and painelItemCaro.Parent then painelItemCaro.Visible = painelItemVisivel end
+    if toggleItemBtn and toggleItemBtn.Parent then toggleItemBtn.Text = painelItemVisivel and "📌 OCULTAR ITEM MAIS CARO" or "📌 MOSTRAR ITEM MAIS CARO" end
+end)
+
+local painelTp = C("Frame", {Size = UDim2.fromOffset(180, 60), Position = UDim2.new(0, 10, 0, 100), BackgroundColor3 = Color3.fromRGB(25, 25, 30), BackgroundTransparency = 0.2, Visible = false, ZIndex = 900, Active = false}, sg)
+C("UICorner", {CornerRadius=UDim.new(0, 14)}, painelTp)
+C("UIStroke", {Color = Color3.fromRGB(80, 80, 90), Thickness = 1, Transparency = 0.6}, painelTp)
+local dragHandleTp = C("Frame", {Size = UDim2.new(1, 0, 0, 14), Position = UDim2.new(0, 0, 0, 0), BackgroundTransparency = 1, ZIndex = 905, Active = true}, painelTp)
+local tpRapidoBtn = C("TextButton", {Size = UDim2.new(1, -16, 1, -16), Position = UDim2.fromOffset(8, 8), BackgroundColor3 = BTN_BG, BackgroundTransparency = 0.3, Text = "🛗 TP ELEVADOR", TextColor3 = TC, Font = Enum.Font.GothamBlack, TextSize = 14, ZIndex = 901, Active = true}, painelTp)
+C("UICorner", {CornerRadius=UDim.new(0, 10)}, tpRapidoBtn)
+C("UIStroke", {Color = TC, Thickness = 1, Transparency = 0.5}, tpRapidoBtn)
 tpRapidoBtn.MouseButton1Click:Connect(teleportarParaElevador)
-local togglePainelBtn = C("TextButton", {Size = UDim2.new(1, -10, 0, 45), Position = UDim2.fromOffset(5, 60), BackgroundColor3 = Color3.fromRGB(50, 50, 60), Text = "📌 PAINEL TP RÁPIDO", TextColor3 = W, Font = Enum.Font.GothamBlack, TextSize = 13, ZIndex = 13}, sc3)
-C("UICorner", {CornerRadius = UDim.new(0, 10)}, togglePainelBtn); C("UIStroke", {Color = TC, Thickness = 1}, togglePainelBtn)
+tpRapidoBtn.MouseEnter:Connect(function() pcall(function() T:Create(tpRapidoBtn, TweenInfo.new(0.15), {BackgroundTransparency=0.15}):Play() end) end)
+tpRapidoBtn.MouseLeave:Connect(function() pcall(function() T:Create(tpRapidoBtn, TweenInfo.new(0.15), {BackgroundTransparency=0.3}):Play() end) end)
+criarPainelDragavel(painelTp, dragHandleTp)
+
 local painelVisivel = false
-togglePainelBtn.MouseButton1Click:Connect(function()
+local togglePainelBtn = criarBotaoElegante(sc3, "📌 MOSTRAR TP RÁPIDO", W, 175, function()
     painelVisivel = not painelVisivel
     if painelTp and painelTp.Parent then painelTp.Visible = painelVisivel end
-    if togglePainelBtn and togglePainelBtn.Parent then togglePainelBtn.Text = painelVisivel and "📌 OCULTAR PAINEL" or "📌 PAINEL TP RÁPIDO" end
+    if togglePainelBtn and togglePainelBtn.Parent then togglePainelBtn.Text = painelVisivel and "📌 OCULTAR TP RÁPIDO" or "📌 MOSTRAR TP RÁPIDO" end
 end)
-closeTpBtn.MouseButton1Click:Connect(function()
-    if painelTp and painelTp.Parent then painelTp.Visible = false end
-    if togglePainelBtn and togglePainelBtn.Parent then togglePainelBtn.Text = "📌 PAINEL TP RÁPIDO" end
-    painelVisivel = false
-end)
-local tpDrag, tpStart, tpOrig = false, nil, nil
-Conectar(headerTp.InputBegan, function(i) if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then tpDrag = true; tpStart = i.Position; tpOrig = painelTp.Position end end)
-Conectar(U.InputChanged, function(i) if tpDrag and (i.UserInputType == Enum.UserInputType.MouseMovement or i.UserInputType == Enum.UserInputType.Touch) then local delta = i.Position - tpStart; local cam = workspace.CurrentCamera; if cam then local vps = cam.ViewportSize; painelTp.Position = UDim2.fromOffset(math.clamp(tpOrig.X.Offset + delta.X, 0, vps.X - painelTp.AbsoluteSize.X), math.clamp(tpOrig.Y.Offset + delta.Y, 0, vps.Y - painelTp.AbsoluteSize.Y)) end end end)
-Conectar(U.InputEnded, function(i) if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then tpDrag = false end end)
 
 -- ═══ LÓGICA GERAL ═══
 local function TUI()
     op = not op
     if op then
-        T:Create(mb, TweenInfo.new(0.35, Enum.EasingStyle.Quart, Enum.EasingDirection.InOut), {BackgroundTransparency = 1, Position = UDim2.new(savedMbPos.X.Scale, savedMbPos.X.Offset, savedMbPos.Y.Scale - 0.08, savedMbPos.Y.Offset)}):Play()
-        task.delay(0.35, function() if mb and mb.Parent then mb.Visible = false; mb.BackgroundTransparency = 0.4 end end)
-        mf.Visible = true; mf.Position = UDim2.new(0.5, -250, 1.2, 0); mf.BackgroundTransparency = 0.35
-        T:Create(mf, TweenInfo.new(0.5, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), {Position = UDim2.new(0.5, -250, 0.5, -150)}):Play()
+        T:Create(mb, TweenInfo.new(0.35, Enum.EasingStyle.Quart, Enum.EasingDirection.InOut), {BackgroundTransparency=1, Position=UDim2.new(savedMbPos.X.Scale, savedMbPos.X.Offset, savedMbPos.Y.Scale-0.08, savedMbPos.Y.Offset)}):Play()
+        task.delay(0.35, function() if mb and mb.Parent then mb.Visible=false; mb.BackgroundTransparency=0.4 end end)
+        mf.Visible=true; mf.Position=UDim2.new(0.5,-260,1.2,0); mf.BackgroundTransparency=0.25
+        T:Create(mf, TweenInfo.new(0.5, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), {Position=UDim2.new(0.5,-260,0.5,-155)}):Play()
     else
-        local cT = T:Create(mf, TweenInfo.new(0.4, Enum.EasingStyle.Quart, Enum.EasingDirection.In), {Position = UDim2.new(0.5, -250, 1.2, 0)})
+        local cT = T:Create(mf, TweenInfo.new(0.4, Enum.EasingStyle.Quart, Enum.EasingDirection.In), {Position=UDim2.new(0.5,-260,1.2,0)})
         cT:Play()
         cT.Completed:Connect(function()
-            if mf and mf.Parent then mf.Visible = false end
-            mb.Visible = true; mb.BackgroundTransparency = 1; mb.Position = UDim2.new(savedMbPos.X.Scale, savedMbPos.X.Offset, savedMbPos.Y.Scale - 0.08, savedMbPos.Y.Offset)
-            T:Create(mb, TweenInfo.new(0.4, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), {Position = savedMbPos, BackgroundTransparency = 0.4}):Play()
+            if mf and mf.Parent then mf.Visible=false end
+            if mb and mb.Parent then
+                mb.Visible=true; mb.BackgroundTransparency=1; mb.Position=UDim2.new(savedMbPos.X.Scale, savedMbPos.X.Offset, savedMbPos.Y.Scale-0.08, savedMbPos.Y.Offset)
+                T:Create(mb, TweenInfo.new(0.4, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), {Position=savedMbPos, BackgroundTransparency=0.4}):Play()
+            end
         end)
     end
 end
 Conectar(mp.MouseButton1Click, function() TUI() end)
 Conectar(mBtn.MouseButton1Click, function() TUI() end)
-local dr,ds2,dp=false,nil,nil
+
+local dr, ds2, dp = false, nil, nil
 Conectar(tb.InputBegan, function(i) if i.UserInputType==Enum.UserInputType.MouseButton1 or i.UserInputType==Enum.UserInputType.Touch then local pos=i.Position; if pos.X>mBtn.AbsolutePosition.X then return end; dr=true; ds2=i.Position; dp=Vector2.new(mf.AbsolutePosition.X, mf.AbsolutePosition.Y) end end)
-Conectar(U.InputChanged, function(i) if dr and (i.UserInputType==Enum.UserInputType.MouseMovement or i.UserInputType==Enum.UserInputType.Touch) then local cam=workspace.CurrentCamera; if not cam then return end; local vps=cam.ViewportSize; mf.Position = UDim2.fromOffset(math.clamp(dp.X + (i.Position.X - ds2.X), 0, math.max(0, vps.X - mf.AbsoluteSize.X)), math.clamp(dp.Y + (i.Position.Y - ds2.Y), 0, math.max(0, vps.Y - mf.AbsoluteSize.Y))) end end)
+Conectar(U.InputChanged, function(i) if dr and (i.UserInputType==Enum.UserInputType.MouseMovement or i.UserInputType==Enum.UserInputType.Touch) then local cam=workspace.CurrentCamera; if not cam then return end; local vps=cam.ViewportSize; mf.Position=UDim2.fromOffset(math.clamp(dp.X+(i.Position.X-ds2.X),0,math.max(0,vps.X-mf.AbsoluteSize.X)), math.clamp(dp.Y+(i.Position.Y-ds2.Y),0,math.max(0,vps.Y-mf.AbsoluteSize.Y))) end end)
 Conectar(U.InputEnded, function(i) if i.UserInputType==Enum.UserInputType.MouseButton1 or i.UserInputType==Enum.UserInputType.Touch then dr=false end end)
 
--- CONFIRMAÇÃO DE FECHAMENTO
-local cG2=C("Frame",{Size=UDim2.fromOffset(300,180),Position=UDim2.new(.5,-150,.5,-90),BackgroundColor3=DB,BackgroundTransparency=0.1,Visible=false,ZIndex=10000},sg); C("UICorner",{CornerRadius=UDim.new(0,16)},cG2); C("UIStroke",{Color=TC,Thickness=1.5},cG2)
-C("TextLabel",{Size=UDim2.new(1,-20,0,60),Position=UDim2.fromOffset(10,10),BackgroundTransparency=1,Text=getT("fechar_titulo"),TextColor3=W,Font=Enum.Font.GothamBlack,TextSize=15,TextWrapped=true,ZIndex=10001,TextXAlignment=Enum.TextXAlignment.Center},cG2)
-local yB=C("TextButton",{Size=UDim2.fromOffset(110,35),Position=UDim2.new(0,20,1,-50),BackgroundTransparency=1,Text=getT("sim"),TextColor3=TC,Font=Enum.Font.GothamBlack,TextSize=16,ZIndex=10001},cG2)
-local nB=C("TextButton",{Size=UDim2.fromOffset(110,35),Position=UDim2.new(1,-130,1,-50),BackgroundTransparency=1,Text=getT("nao"),TextColor3=W,Font=Enum.Font.GothamBlack,TextSize=16,ZIndex=10001},cG2)
-Conectar(cBtn.MouseButton1Click, function() cG2.Visible=true; cG2.Position = UDim2.new(0.5, -150, 1.2, 0); T:Create(cG2, TweenInfo.new(0.4, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {Position=UDim2.new(0.5, -150, 0.5, -90)}):Play() end)
-Conectar(nB.MouseButton1Click, function() local cT = T:Create(cG2, TweenInfo.new(0.2), {Position=UDim2.new(0.5, -150, 1.2, 0)}); cT:Play(); cT.Completed:Connect(function() cG2.Visible=false end) end)
-Conectar(yB.MouseButton1Click, function()
-    for model, _ in pairs(todosEsp) do destruirEsp(model) end
-    todosEsp = {}
-    LimparConexoes(); sg:Destroy()
-end)
+local cG2 = C("Frame", {Size=UDim2.fromOffset(300,180), Position=UDim2.new(.5,-150,.5,-90), BackgroundColor3=DB, BackgroundTransparency=0.1, Visible=false, ZIndex=10000}, sg); C("UICorner", {CornerRadius=UDim.new(0,16)}, cG2); C("UIStroke", {Color=TC, Thickness=1.5}, cG2)
+C("TextLabel", {Size=UDim2.new(1,-20,0,60), Position=UDim2.fromOffset(10,10), BackgroundTransparency=1, Text=getT("fechar_titulo"), TextColor3=W, Font=Enum.Font.GothamBlack, TextSize=15, TextWrapped=true, ZIndex=10001, TextXAlignment=Enum.TextXAlignment.Center}, cG2)
+local yB = C("TextButton", {Size=UDim2.fromOffset(110,35), Position=UDim2.new(0,20,1,-50), BackgroundTransparency=1, Text=getT("sim"), TextColor3=TC, Font=Enum.Font.GothamBlack, TextSize=16, ZIndex=10001}, cG2)
+local nB = C("TextButton", {Size=UDim2.fromOffset(110,35), Position=UDim2.new(1,-130,1,-50), BackgroundTransparency=1, Text=getT("nao"), TextColor3=W, Font=Enum.Font.GothamBlack, TextSize=16, ZIndex=10001}, cG2)
+Conectar(cBtn.MouseButton1Click, function() cG2.Visible=true; cG2.Position=UDim2.new(0.5,-150,1.2,0); T:Create(cG2,TweenInfo.new(0.4,Enum.EasingStyle.Back,Enum.EasingDirection.Out),{Position=UDim2.new(0.5,-150,0.5,-90)}):Play() end)
+Conectar(nB.MouseButton1Click, function() local cT=T:Create(cG2,TweenInfo.new(0.2),{Position=UDim2.new(0.5,-150,1.2,0)}); cT:Play(); cT.Completed:Connect(function() if cG2 and cG2.Parent then cG2.Visible=false end end) end)
+Conectar(yB.MouseButton1Click, function() autoFarmAtivo=false; antiJumpscareAtivo=false; for model, _ in pairs(todosEsp) do destruirEsp(model) end; todosEsp={}; LimparConexoes(); if sg and sg.Parent then sg:Destroy() end end)
 
--- SPLASH
+-- ═══ SPLASH ANIMADO ═══
 task.delay(25, function() pcall(function() if ig and ig.Parent then ig:Destroy() end end) end)
 task.spawn(function()
     local splashActive = true
@@ -648,21 +1173,30 @@ task.spawn(function()
                 task.wait(1.5)
             end
         end)
-        local tw1 = T:Create(lc, TweenInfo.new(1.2, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), {Position=UDim2.new(0.5, 0, 0.5, 0)}); tw1:Play(); tw1.Completed:Wait(); task.wait(0.8)
-        local tw2 = T:Create(lc, TweenInfo.new(1.0, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), {Position=UDim2.new(0.25, 0, 0.5, 0)}); tw2:Play(); tw2.Completed:Wait(); task.wait(0.5)
-        pcall(function()
-            local pokeImg = C("ImageLabel", {Size = UDim2.fromOffset(280, 280), Position = UDim2.new(0.82, -140, 1.5, 0), AnchorPoint = Vector2.new(0.5, 0.5), BackgroundTransparency = 1, Image = POKE_ID, ScaleType = Enum.ScaleType.Fit, ZIndex = 10003}, ig)
-            T:Create(pokeImg, TweenInfo.new(1.0, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), {Position = UDim2.new(0.82, -140, 0.5, 0)}):Play()
-            task.wait(3.0)
-            T:Create(pokeImg, TweenInfo.new(1.0, Enum.EasingStyle.Quart, Enum.EasingDirection.In), {Position = UDim2.new(0.82, -140, 1.5, 0)}):Play()
-            task.wait(1); pokeImg:Destroy()
+        local tw1 = T:Create(lc, TweenInfo.new(1.2, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), {Position=UDim2.new(0.5,0,0.5,0)}); tw1:Play(); tw1.Completed:Wait()
+        local twShine = T:Create(splashShine, TweenInfo.new(0.9, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), {Offset=Vector2.new(1,0)}); twShine:Play()
+        local twGlowIn = T:Create(tvStroke, TweenInfo.new(0.3, Enum.EasingStyle.Sine), {Transparency=0, Thickness=5}); twGlowIn:Play()
+        local twScaleUp = T:Create(tvTitle, TweenInfo.new(0.3, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {TextSize=105}); twScaleUp:Play()
+        task.delay(0.35, function()
+            if tvStroke and tvStroke.Parent then T:Create(tvStroke, TweenInfo.new(0.8, Enum.EasingStyle.Sine), {Transparency=1, Thickness=2}):Play() end
+            if tvTitle and tvTitle.Parent then T:Create(tvTitle, TweenInfo.new(0.5, Enum.EasingStyle.Sine), {TextSize=95}):Play() end
         end)
-        local tw3 = T:Create(lc, TweenInfo.new(1.2, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), {Position=UDim2.new(0.5, 0, 0.5, 0)}); tw3:Play(); tw3.Completed:Wait(); task.wait(1.0)
+        task.wait(1.1)
+        local tw2 = T:Create(lc, TweenInfo.new(1.0, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), {Position=UDim2.new(0.25,0,0.5,0)}); tw2:Play(); tw2.Completed:Wait(); task.wait(0.5)
+        pcall(function()
+            local pokeImg = C("ImageLabel", {Size=UDim2.fromOffset(360,360), Position=UDim2.new(0.85,0,1.5,0), AnchorPoint=Vector2.new(0.5,0.5), BackgroundTransparency=1, Image=POKE_ID, ScaleType=Enum.ScaleType.Fit, ZIndex=10003}, ig)
+            T:Create(pokeImg, TweenInfo.new(1.0, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), {Position=UDim2.new(0.85,0,0.5,0)}):Play()
+            task.wait(3.0)
+            T:Create(pokeImg, TweenInfo.new(1.0, Enum.EasingStyle.Quart, Enum.EasingDirection.In), {Position=UDim2.new(0.85,0,1.5,0)}):Play()
+            task.wait(1); if pokeImg and pokeImg.Parent then pokeImg:Destroy() end
+        end)
+        local tw3 = T:Create(lc, TweenInfo.new(1.2, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), {Position=UDim2.new(0.5,0,0.5,0)}); tw3:Play(); tw3.Completed:Wait(); task.wait(1.0)
         splashActive = false; task.wait(0.1)
         T:Create(gTop, TweenInfo.new(1.5), {BackgroundTransparency=1}):Play()
         T:Create(gBot, TweenInfo.new(1.5), {BackgroundTransparency=1}):Play()
         T:Create(ig, TweenInfo.new(1.5), {BackgroundTransparency=1}):Play()
-        local tw4 = T:Create(lc, TweenInfo.new(1.2, Enum.EasingStyle.Quart, Enum.EasingDirection.In), {Position=UDim2.new(0.5, 0, -0.5, 0)}); tw4:Play(); task.wait(1.2); ig:Destroy()
+        local tw4 = T:Create(lc, TweenInfo.new(1.2, Enum.EasingStyle.Quart, Enum.EasingDirection.In), {Position=UDim2.new(0.5,0,-0.5,0)}); tw4:Play(); task.wait(1.2)
+        if ig and ig.Parent then ig:Destroy() end
     end)
     pcall(function() if ig and ig.Parent then ig:Destroy() end end)
     if mf and mf.Parent and not mf.Visible then TUI() end
