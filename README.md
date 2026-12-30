@@ -187,7 +187,7 @@ local function FecharMenuRadial()
     end
     task.delay(0.26,function() radialAnimando=false; if rm and rm.Parent then rm:Destroy() end end)
 end
--- K R L L X - V18.40 - BLOCO 7/15 (CORRIGIDO - SEM CONFLITO COM SHOULDER CAMERA)
+-- K R L L X - V18.40 - BLOCO 7/15 (CORRIGIDO - SEM CONFLITO COM ARMAS)
 local scMain=C("ScrollingFrame",{Size=UDim2.new(1,0,1,0),BackgroundTransparency=1,ZIndex=12,ScrollBarThickness=5,ScrollBarImageColor3=TC,CanvasSize=UDim2.new(0,0,0,380),AutomaticCanvasSize=Enum.AutomaticSize.Y},pages[2])
 local velocidadeAtual=13.2; local puloAtual=50
 Csl(scMain,"vel",10,13,150,13,function(v) velocidadeAtual=v end)
@@ -195,7 +195,7 @@ Csl(scMain,"pulo",65,50,150,50,function(v) puloAtual=v end)
 
 local autoFarmAtivo=false; local slotsMaximo=8; local noclipAtivo=false
 
--- Heartbeat: velocidade e pulo (NÃO mexe em CFrame aqui)
+-- Heartbeat: velocidade e pulo (NÃO mexe em CFrame)
 Conectar(R.Heartbeat,function()
     if not rodando then return end
     local char=lp.Character
@@ -208,11 +208,15 @@ Conectar(R.Heartbeat,function()
         end
     end
 end)
--- RenderStepped: APENAS noclip (NÃO modifica CFrame do root)
-Conectar(R.RenderStepped,function(dt)
+
+-- NOCLIP: usa Stepped (não RenderStepped) e ignora joints
+local noclipConn=nil
+Conectar(R.Stepped,function()
     if noclipAtivo and lp.Character then
         for _,part in ipairs(lp.Character:GetChildren()) do
-            if part:IsA("BasePart") then part.CanCollide=false end
+            if part:IsA("BasePart") and not part:IsA("Motor6D") then
+                pcall(function() part.CanCollide=false end)
+            end
         end
     end
 end)
@@ -242,7 +246,13 @@ Ctg(scMain,"noclip","Atravessa paredes (salva colisão)",100,function(v)
     noclipAtivo=v
     if not v then
         local char=lp.Character
-        if char then for _,part in ipairs(char:GetChildren()) do if part:IsA("BasePart") then part.CanCollide=true end end end
+        if char then
+            for _,part in ipairs(char:GetChildren()) do
+                if part:IsA("BasePart") then
+                    pcall(function() part.CanCollide=true end)
+                end
+            end
+        end
     end
 end,false)
 -- K R L L X - V18.40 - BLOCO 8/15
