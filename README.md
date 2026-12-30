@@ -187,40 +187,64 @@ local function FecharMenuRadial()
     end
     task.delay(0.26,function() radialAnimando=false; if rm and rm.Parent then rm:Destroy() end end)
 end
--- K R L L X - V18.40 - BLOCO 7/15
-local function CriarQuadradoRadial(container,iconId,targetOffsetX,targetOffsetY,tabIndex,phase)
-    local btn=C("TextButton",{Size=UDim2.fromOffset(8,8),Position=UDim2.fromOffset(0,0),AnchorPoint=Vector2.new(0.5,0.5),BackgroundColor3=Color3.fromRGB(85,75,105),BackgroundTransparency=1,Text="",AutoButtonColor=false,ZIndex=601},container)
-    C("UICorner",{CornerRadius=UDim.new(0,12)},btn)
-    local strokeBlack=C("UIStroke",{Color=Color3.fromRGB(15,10,25),Thickness=2,Transparency=1},btn)
-    for _,off in ipairs({{4,6},{4,6},{-14,6},{-6,6},{4,-8},{4,-16},{-14,-8},{-6,-16}}) do
-        local isX=off[1]==4 or off[1]==-14
-        local sz=UDim2.fromOffset(isX and 10 or 2, isX and 2 or 10)
-        local pos=off[1]<0 and UDim2.new(1,off[1],0,off[2]) or (off[2]<0 and UDim2.new(0,off[1],1,off[2]) or UDim2.fromOffset(off[1],off[2]))
-        C("Frame",{Size=sz,Position=pos,BackgroundColor3=TC,BackgroundTransparency=0.15,BorderSizePixel=0,ZIndex=602},btn)
-    end
-    C("ImageLabel",{Size=UDim2.fromOffset(30,30),Position=UDim2.new(0.5,0,0.5,0),AnchorPoint=Vector2.new(0.5,0.5),BackgroundTransparency=1,Image=iconId,ImageColor3=Color3.fromRGB(20,15,30),ImageTransparency=0.15,ScaleType=Enum.ScaleType.Fit,ZIndex=603},btn)
-    local itemData={obj=btn,baseX=targetOffsetX,baseY=targetOffsetY,phase=phase or 0,aberto=false}
-    table.insert(radialItems,itemData)
-    task.delay(0.02,function()
-        if not btn or not btn.Parent then return end
-        local twOpen=T:Create(btn,TweenInfo.new(0.38,Enum.EasingStyle.Back,Enum.EasingDirection.Out),{Position=UDim2.fromOffset(targetOffsetX,targetOffsetY),Size=UDim2.fromOffset(56,56),BackgroundTransparency=0.3})
-        twOpen:Play(); T:Create(strokeBlack,TweenInfo.new(0.3),{Transparency=0.2}):Play()
-        twOpen.Completed:Connect(function() itemData.aberto=true end)
-    end)
-    Conectar(btn.MouseButton1Click,function() FecharMenuRadial(); if _G_KrllxAbrirNaAba then _G_KrllxAbrirNaAba(tabIndex) end end)
-    return btn
-end
+-- K R L L X - V18.40 - BLOCO 7/15 (CORRIGIDO - SEM CONFLITO COM SHOULDER CAMERA)
+local scMain=C("ScrollingFrame",{Size=UDim2.new(1,0,1,0),BackgroundTransparency=1,ZIndex=12,ScrollBarThickness=5,ScrollBarImageColor3=TC,CanvasSize=UDim2.new(0,0,0,380),AutomaticCanvasSize=Enum.AutomaticSize.Y},pages[2])
+local velocidadeAtual=13.2; local puloAtual=50
+Csl(scMain,"vel",10,13,150,13,function(v) velocidadeAtual=v end)
+Csl(scMain,"pulo",65,50,150,50,function(v) puloAtual=v end)
 
-local function AbrirMenuRadial()
-    if radialMenu and radialMenu.Parent then FecharMenuRadial(); return end
-    radialItems={}; radialAnimando=true; radialStartT=os.clock()
-    radialMenu=C("Frame",{Size=UDim2.fromOffset(0,0),Position=UDim2.new(pokeFloatBtn.Position.X.Scale,pokeFloatBtn.Position.X.Offset+FLOAT_HALF,pokeFloatBtn.Position.Y.Scale,pokeFloatBtn.Position.Y.Offset+FLOAT_HALF),BackgroundTransparency=1,ZIndex=600},sg)
-    CriarQuadradoRadial(radialMenu,tabIcons.esp,0,-84,3,0)
-    CriarQuadradoRadial(radialMenu,tabIcons.teleporte,-84,0,5,1.2)
-    CriarQuadradoRadial(radialMenu,tabIcons.principal,84,0,2,2.4)
-    CriarQuadradoRadial(radialMenu,tabIcons.autofarm,0,84,4,3.6)
-    task.delay(0.4,function() radialAnimando=false end)
-end
+local autoFarmAtivo=false; local slotsMaximo=8; local noclipAtivo=false
+
+-- Heartbeat: velocidade e pulo (NÃO mexe em CFrame aqui)
+Conectar(R.Heartbeat,function()
+    if not rodando then return end
+    local char=lp.Character
+    if char then
+        local hum=char:FindFirstChildOfClass("Humanoid")
+        if hum then
+            hum.UseJumpPower=true
+            hum.JumpPower=puloAtual
+            hum.WalkSpeed=autoFarmAtivo and math.max(velocidadeAtual,25) or velocidadeAtual
+        end
+    end
+end)
+-- RenderStepped: APENAS noclip (NÃO modifica CFrame do root)
+Conectar(R.RenderStepped,function(dt)
+    if noclipAtivo and lp.Character then
+        for _,part in ipairs(lp.Character:GetChildren()) do
+            if part:IsA("BasePart") then part.CanCollide=false end
+        end
+    end
+end)
+
+local fbOriginal={Brightness=Lighting.Brightness,ClockTime=Lighting.ClockTime,Ambient=Lighting.Ambient,OutdoorAmbient=Lighting.OutdoorAmbient,GlobalShadows=Lighting.GlobalShadows,FogEnd=Lighting.FogEnd}
+Ctg(scMain,"fullbright","Ilumina tudo",10,function(v)
+    if v then Lighting.Brightness=2; Lighting.ClockTime=14; Lighting.Ambient=Color3.new(1,1,1); Lighting.OutdoorAmbient=Color3.new(1,1,1); Lighting.GlobalShadows=false; Lighting.FogEnd=100000
+    else Lighting.Brightness=fbOriginal.Brightness; Lighting.ClockTime=fbOriginal.ClockTime; Lighting.Ambient=fbOriginal.Ambient; Lighting.OutdoorAmbient=fbOriginal.OutdoorAmbient; Lighting.GlobalShadows=fbOriginal.GlobalShadows; Lighting.FogEnd=fbOriginal.FogEnd end
+end,false)
+
+local particulasDesativadas={}
+Ctg(scMain,"antileg","Remove efeitos para performance",55,function(v)
+    if v then
+        local function desativar(parent)
+            for _,child in ipairs(parent:GetChildren()) do
+                if child:IsA("ParticleEmitter") or child:IsA("Sparkles") or child:IsA("Beam") or child:IsA("Trail") or child:IsA("Fire") or child:IsA("Smoke") then
+                    if not particulasDesativadas[child] then particulasDesativadas[child]=child.Enabled; child.Enabled=false end
+                end
+                pcall(function() desativar(child) end)
+            end
+        end
+        desativar(workspace)
+    else for part,estado in pairs(particulasDesativadas) do if part and part.Parent then part.Enabled=estado end end; particulasDesativadas={} end
+end,false)
+
+Ctg(scMain,"noclip","Atravessa paredes (salva colisão)",100,function(v)
+    noclipAtivo=v
+    if not v then
+        local char=lp.Character
+        if char then for _,part in ipairs(char:GetChildren()) do if part:IsA("BasePart") then part.CanCollide=true end end end
+    end
+end,false)
 -- K R L L X - V18.40 - BLOCO 8/15
 task.spawn(function()
     while rodando do
